@@ -2,27 +2,74 @@
 
 A personal macOS app that turns an approved spec into working code. It runs your installed Claude Code or OpenCode CLI in a loop until checks that the app runs itself all pass.
 
+**[Download the latest version](https://github.com/FasterThanLigh1/mini-umbra-factory/releases/latest)** · [All releases](https://github.com/FasterThanLigh1/mini-umbra-factory/releases)
+
 It is made for small and medium hobby projects of one person. The specs are in `openspec/specs/`, the design is in `openspec/changes/archive/2026-12-27-add-factory-mvp/`.
 
 ## Install
 
 You need macOS 13 or newer, Git, and [Claude Code](https://code.claude.com/docs) or [OpenCode](https://opencode.ai) installed and logged in.
 
-1. Download the `.dmg` from the [latest release](https://github.com/FasterThanLigh1/mini-umbra-factory/releases/latest). It runs on Apple silicon and Intel.
+1. Download the `.dmg` from the [release page](https://github.com/FasterThanLigh1/mini-umbra-factory/releases/latest). It runs on Apple silicon and Intel.
 2. Open it and drag the app to Applications.
 3. The app is not notarized by Apple, so macOS blocks the first start. Try to open it once, then go to System Settings > Privacy & Security and press **Open Anyway**.
 
-## How it works
+## Workflow
 
-Every project is a Git repository with a `.factory/` folder, which Git ignores locally. It goes through three steps, each driven by a Markdown file that you can edit in the app:
+```mermaid
+flowchart LR
+    idea["Your idea"] --> spec["Spec: chat with the agent"]
+    spec --> ok1{"You approve?"}
+    ok1 -- "not yet" --> spec
+    ok1 -- "yes" --> build["Build: the agent works"]
+    build --> test["Test: the app runs every check"]
+    test -- "a goal fails" --> build
+    test -- "all goals pass" --> ok2{"You approve?"}
+    ok2 -- "yes" --> deploy["Deploy: runs once"]
+```
 
-1. **Spec** (`plan.md`): you chat with the agent. It writes `spec.md` and `goals.json`, and you approve both. Every goal has a check command. The app only checks the format, so read each command before you approve: a wrong check gives a wrong result.
-2. **Build and test** (`build.md`): on a new `factory/<date>-<time>` branch, the agent works and the app runs every check itself, until all goals pass or the attempts run out (5 by default, 30 minutes per agent run). Each attempt that changes files is committed. Nothing is pushed or merged.
-3. **Deploy** (`deploy.md`): runs once, only after you press Approve, on the commit that passed. The app does not verify the result. The default `deploy.md` publishes nothing.
+You decide at two points: what gets built, and what gets deployed. The agent does the work in between.
 
-The control room shows where every project is and what waits for you. Several projects can run at the same time, with one operation per project.
+### 1. Add a project
 
-A new build starts from the branch that is checked out, which after a build is the last factory branch. To keep the result, merge that branch yourself.
+Press **New…** to create a folder, or **Add folder…** for one that you already have. Every project is a Git repository. The app adds a `.factory/` folder to it, which Git ignores locally, with one Markdown file of instructions per step: `plan.md`, `build.md` and `deploy.md`. You can edit them in the app, or keep the defaults for the first two.
+
+### 2. Spec
+
+Describe your idea in the **Spec** tab. The agent asks questions, then writes `spec.md` (idea, technology, technique, output) and `goals.json`. Every goal has a check command that exits with 0 when the goal is met:
+
+```json
+{
+  "version": 1,
+  "goals": [
+    { "id": "tests", "title": "All tests pass", "check": "npm test", "timeoutSeconds": 300 }
+  ]
+}
+```
+
+Read the spec and every check command, then press **Approve**. The app only checks the format, so a wrong check gives a wrong result.
+
+### 3. Build and test
+
+Commit or ignore any open changes, then press **Start build** in the **Build** tab. The app creates a `factory/<date>-<time>` branch and repeats this:
+
+1. The agent works on the project.
+2. The app runs every check itself. It never relies on the agent saying that it is done.
+3. The app commits the changes. If a goal still fails, the agent gets the output and tries again.
+
+The build ends when all goals pass or the attempts run out (5 by default, 30 minutes per agent run). You can press **Stop** at any time. Nothing is pushed or merged.
+
+### 4. Deploy
+
+Write your deploy steps in `deploy.md` first: the default publishes nothing. The **Deploy** tab then shows the exact instructions, branch and commit. Press **Approve and deploy** to run them once, on the commit that passed. The app does not verify the result, so check it yourself.
+
+### 5. Keep the result
+
+Merge the factory branch yourself when you are happy with it. A new build starts from the branch that is checked out, which after a build is the last factory branch.
+
+### Control room
+
+The control room shows where every project is, what is running and what waits for you. Several projects can run at the same time, with one operation per project.
 
 ## Settings
 
@@ -58,6 +105,29 @@ Your own Claude Code hooks, plugins and MCP servers also run inside factory agen
 | `wails3 task darwin:package:dmg` | Builds `bin/umbra-factory.dmg` for Apple silicon and Intel |
 
 Run `wails3 task check` before `go build` or `go test` in a fresh clone: `main.go` embeds the built frontend.
+
+## Release a new version
+
+Releases are made by hand and published on the [release page](https://github.com/FasterThanLigh1/mini-umbra-factory/releases).
+
+1. Change the version in `build/config.yml` (`version` and `comments`), and run `npm version <version> --no-git-tag-version` in `frontend/`.
+2. Update the app's metadata, run every check and build the `.dmg`:
+
+   ```sh
+   wails3 task common:update:build-assets
+   wails3 task check
+   wails3 task darwin:package:dmg
+   ```
+
+3. Open the `.dmg` and try the app.
+4. Commit and push, then tag and publish. For version 1.1.0:
+
+   ```sh
+   git tag -a v1.1.0 -m "Umbra Factory 1.1.0"
+   git push origin v1.1.0
+   cp bin/umbra-factory.dmg bin/umbra-factory-1.1.0.dmg
+   gh release create v1.1.0 bin/umbra-factory-1.1.0.dmg --verify-tag --title "Umbra Factory 1.1.0" --generate-notes
+   ```
 
 ## UI components
 
