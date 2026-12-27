@@ -17,7 +17,7 @@ You need macOS 13 or newer, Git, and [Claude Code](https://code.claude.com/docs)
 ## Workflow
 
 ```mermaid
-flowchart LR
+flowchart TD
     idea["Your idea"] --> spec["Spec: chat with the agent"]
     spec --> ok1{"You approve?"}
     ok1 -- "not yet" --> spec
@@ -150,3 +150,7 @@ npx shadcn@4.24.1 add @kitbash/svelte --overwrite
 - The app keeps the Mac awake while something runs, but not with the lid closed. Time limits seem to count only the time that the Mac is awake.
 - Stopping a deploy can leave it half done.
 - Many parallel builds can hit the rate limits of your account. The build then ends with that error and can be started again.
+
+## License
+
+[MIT](LICENSE). The copied kitbash-ui components and the app icon are also under MIT, see [their notice](build/LICENSE-kitbash.txt).
