@@ -10,8 +10,8 @@ info:
   productIdentifier: "app.umbrafactory.desktop"
   description: "Personal software factory for hobby projects"
   copyright: "© 2026, Umbra Factory"
-  comments: "Umbra Factory 0.1.0"
-  version: "0.1.0"
+  comments: "Umbra Factory 1.0.0"
+  version: "1.0.0"
 
 # Dev mode configuration
 dev_mode:

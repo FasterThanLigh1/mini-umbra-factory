@@ -120,3 +120,5 @@ tasks:
     dir: build
     cmds:
       - wails3 update build-assets -name "{{.APP_NAME}}" -binaryname "{{.APP_NAME}}" -config config.yml -dir . -only darwin
+      # The Wails template says 12.0, which Go 1.27 no longer supports.
+      - plutil -replace LSMinimumSystemVersion -string 13.0.0 darwin/Info.plist darwin/Info.dev.plist

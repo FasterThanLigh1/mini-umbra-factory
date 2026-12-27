@@ -4,6 +4,14 @@ A personal macOS app that turns an approved spec into working code. It runs your
 
 It is made for small and medium hobby projects of one person. The specs are in `openspec/specs/`, the design is in `openspec/changes/archive/2026-12-27-add-factory-mvp/`.
 
+## Install
+
+You need macOS 13 or newer, Git, and [Claude Code](https://code.claude.com/docs) or [OpenCode](https://opencode.ai) installed and logged in.
+
+1. Download the `.dmg` from the [latest release](https://github.com/FasterThanLigh1/mini-umbra-factory/releases/latest). It runs on Apple silicon and Intel.
+2. Open it and drag the app to Applications.
+3. The app is not notarized by Apple, so macOS blocks the first start. Try to open it once, then go to System Settings > Privacy & Security and press **Open Anyway**.
+
 ## How it works
 
 Every project is a Git repository with a `.factory/` folder, which Git ignores locally. It goes through three steps, each driven by a Markdown file that you can edit in the app:
@@ -29,7 +37,7 @@ Your own Claude Code hooks, plugins and MCP servers also run inside factory agen
 
 `~/Library/Application Support/umbra-factory/` holds the settings, the project list, the approved specs and goals, the chats, and the records of builds and deploys. Removing a project from the list leaves its folder and its history alone.
 
-## Requirements
+## Build from source
 
 - macOS with the Xcode command line tools
 - Go 1.26 or newer, Node.js and npm
@@ -46,7 +54,8 @@ Your own Claude Code hooks, plugins and MCP servers also run inside factory agen
 |---|---|
 | `wails3 dev` | Runs the app and reloads it when files change |
 | `wails3 task check` | Runs `go vet`, the Go tests with the race detector, `svelte-check` and the frontend tests |
-| `wails3 package` | Builds `bin/umbra-factory.app` |
+| `wails3 package` | Builds `bin/umbra-factory.app` for this Mac |
+| `wails3 task darwin:package:dmg` | Builds `bin/umbra-factory.dmg` for Apple silicon and Intel |
 
 Run `wails3 task check` before `go build` or `go test` in a fresh clone: `main.go` embeds the built frontend.
 
