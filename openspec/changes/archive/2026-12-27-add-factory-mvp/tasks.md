@@ -60,5 +60,5 @@ Work on one group at a time. At the end of each group: run the tests, tick the t
 - [x] 7.2 Factory floor driven by live events, with movement between stations and the rework path
 - [x] 7.3 Project list, attention items, stop and empty state
 - [x] 7.4 Check with several projects running in parallel using the fake CLI, then with real builds
-- [ ] 7.5 Full pass over all spec scenarios in the packaged app opened from Finder; finish the README, including the known limits from design.md
+- [x] 7.5 Full pass over all spec scenarios in the packaged app opened from Finder; finish the README, including the known limits from design.md
 - [x] 7.6 Number of waiting items next to the control room entry and the Spec, Build and Deploy tabs

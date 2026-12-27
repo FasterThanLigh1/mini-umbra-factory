@@ -2,7 +2,7 @@
 
 A personal macOS app that turns an approved spec into working code. It runs your installed Claude Code or OpenCode CLI in a loop until checks that the app runs itself all pass.
 
-It is made for small and medium hobby projects of one person. The design is in `openspec/changes/add-factory-mvp/`.
+It is made for small and medium hobby projects of one person. The specs are in `openspec/specs/`, the design is in `openspec/changes/archive/2026-12-27-add-factory-mvp/`.
 
 ## How it works
 
