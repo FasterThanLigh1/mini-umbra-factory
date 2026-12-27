@@ -1,0 +1,91 @@
+/** Kitbash for Svelte 5: the components. Types, formatters and the `iso*` part functions come from `@/core`. */
+
+export { default as AgentCard } from "./AgentCard.svelte";
+export { default as AppFrame } from "./AppFrame.svelte";
+export { default as Badge } from "./Badge.svelte";
+export { default as Board } from "./Board.svelte";
+export { default as Button } from "./Button.svelte";
+export { default as Callout } from "./Callout.svelte";
+export { default as Chart } from "./Chart.svelte";
+export { default as Chat } from "./Chat.svelte";
+export * from "./chat-state";
+export { default as ChatComposer } from "./ChatComposer.svelte";
+export { default as ChatPlan } from "./ChatPlan.svelte";
+export { default as ChatQuestion } from "./ChatQuestion.svelte";
+export { default as ChatThread } from "./ChatThread.svelte";
+export { default as Checkbox } from "./Checkbox.svelte";
+export { default as Choice } from "./Choice.svelte";
+export { default as CodeBlock } from "./CodeBlock.svelte";
+export { default as Critter } from "./Critter.svelte";
+export { default as CycleStrip } from "./CycleStrip.svelte";
+export { default as DataTable } from "./DataTable.svelte";
+export { default as Dialog } from "./Dialog.svelte";
+export { default as Diff } from "./Diff.svelte";
+export { default as Disclosure } from "./Disclosure.svelte";
+export { default as Divider } from "./Divider.svelte";
+export { default as EmptyState } from "./EmptyState.svelte";
+export { default as FactoryFloor } from "./FactoryFloor.svelte";
+export { default as Field } from "./Field.svelte";
+export { default as Fieldset } from "./Fieldset.svelte";
+export { default as FlowRibbon } from "./FlowRibbon.svelte";
+export { default as Icon } from "./Icon.svelte";
+export { default as IdentityPlate } from "./IdentityPlate.svelte";
+export { default as Input } from "./Input.svelte";
+export { default as InputGroup } from "./InputGroup.svelte";
+export { default as IsoScene } from "./IsoScene.svelte";
+export { default as Kbd } from "./Kbd.svelte";
+export { default as KeyValues } from "./KeyValues.svelte";
+export { default as LoadMatrix } from "./LoadMatrix.svelte";
+export { default as LogStream } from "./LogStream.svelte";
+export { default as Markdown } from "./Markdown.svelte";
+export { default as Menu } from "./Menu.svelte";
+export { default as Meter } from "./Meter.svelte";
+export { default as NumberTicker } from "./NumberTicker.svelte";
+export { default as PanZoom } from "./PanZoom.svelte";
+export { default as Panel } from "./Panel.svelte";
+export { default as Pipeline } from "./Pipeline.svelte";
+export { default as Radio } from "./Radio.svelte";
+export { default as RadioGroup } from "./RadioGroup.svelte";
+export { default as RunTape } from "./RunTape.svelte";
+export { default as SchemaForm } from "./SchemaForm.svelte";
+export { default as ScrollFollow } from "./ScrollFollow.svelte";
+export { default as Segmented } from "./Segmented.svelte";
+export { default as Select } from "./Select.svelte";
+export { default as Sparkline } from "./Sparkline.svelte";
+export { default as Stamp } from "./Stamp.svelte";
+export { default as Stat } from "./Stat.svelte";
+export { default as StatusLamp } from "./StatusLamp.svelte";
+export { default as Switch } from "./Switch.svelte";
+export { default as Tab } from "./Tab.svelte";
+export { default as TabList } from "./TabList.svelte";
+export { default as TabPanel } from "./TabPanel.svelte";
+export { default as Tabs } from "./Tabs.svelte";
+export { default as TaskGraph } from "./TaskGraph.svelte";
+export { default as Textarea } from "./Textarea.svelte";
+export { default as Texture } from "./Texture.svelte";
+export * from "./theme-state";
+export { default as Timeline } from "./Timeline.svelte";
+export { default as Toaster } from "./Toaster.svelte";
+export { default as Tooltip } from "./Tooltip.svelte";
+export { default as TrendChart } from "./TrendChart.svelte";
+export { default as View } from "./View.svelte";
+export { default as WorkOrderList } from "./WorkOrderList.svelte";
+export { default as YieldGauge } from "./YieldGauge.svelte";
+
+// Parts an app had to build itself: side-by-side panes, a collapsible with actions, the attention card, links out.
+export { default as Panes } from "./Panes.svelte";
+export { default as Pane } from "./Pane.svelte";
+export { default as Collapsible } from "./Collapsible.svelte";
+export { default as AttentionCard } from "./AttentionCard.svelte";
+export { default as ExternalLink } from "./ExternalLink.svelte";
+export { default as StatRow } from "./StatRow.svelte";
+
+// Round two, lists and copy: a group that folds, a usage table, a copy button
+export { default as ItemGroup } from "./ItemGroup.svelte";
+export { default as UsageList } from "./UsageList.svelte";
+export { default as CopyButton } from "./CopyButton.svelte";
+
+// Lists the reader edits: a checklist row, a field for a short list of values, text that stands on a texture
+export { default as CheckItem } from "./CheckItem.svelte";
+export { default as TagInput } from "./TagInput.svelte";
+export { default as TextureText } from "./TextureText.svelte";

@@ -1,0 +1,917 @@
+/*
+ * Kitbash design tokens, textures and motion.
+ * This is the ONLY place raw colour values live. Components use the semantic
+ * Tailwind utilities generated below (bg-paper, text-ink-2, border-line, bg-signal ...).
+ */
+@import "tailwindcss";
+/* the folder Kitbash lives in, relative to this file: its class names are generated wherever it is installed */
+@source "..";
+
+@custom-variant dark (&:where([data-theme="dark"], [data-theme="dark"] *));
+
+/* ── 1. Raw values, per theme ─────────────────────────────────────────────── */
+/* the page's theme unless it says otherwise, and the light theme of an element inside a dark page */
+[data-theme="light"],
+:root {
+  color-scheme: light;
+  --bl-paper: #f3f0e8; /* page: drafting paper */
+  --bl-surface: #fbf9f4; /* panels */
+  --bl-sunk: #e9e5da; /* wells, tracks */
+  --bl-ink: #15171c; /* text, line work */
+  --bl-ink-2: #4a4e57; /* secondary text */
+  --bl-ink-3: #5e626a; /* muted text, axes: 4.5:1 or better on paper, surface and sunk */
+  --bl-line: #d3cec1; /* hairlines */
+  /* a drawn frame (panels, menus, buttons, tracks): the ink on paper, softer than text in the dark */
+  --bl-edge: var(--bl-ink);
+  --bl-plate: var(--bl-ink); /* the hard offset shadow under a plate */
+  /* a face in shade on an isometric part (its neutral solid side): the darkest fill, ink on paper, never lit in the dark */
+  --bl-shade: var(--bl-ink);
+  --bl-signal: #f0501a; /* the one loud colour: "this is moving". A fill, not a text colour */
+  --bl-signal-ink: #b83a0c; /* signal for small text: readable on paper */
+  --bl-on-signal: #15171c;
+  --bl-info: #2747e8;
+  --bl-ok: #127040;
+  --bl-warn: #855a00;
+  --bl-fail: #c42222;
+  /* categorical series, fixed order — validated for CVD separation on --bl-surface */
+  --bl-series-1: #2747e8;
+  --bl-series-2: #f0501a;
+  --bl-series-3: #00958a;
+  --bl-series-4: #8a4fd6;
+  /* critters: roles follow the ink and surfaces; tints are identity, soft enough never to read as a status */
+  --bl-critter-line: var(--bl-ink);
+  --bl-critter-face: var(--bl-surface);
+  --bl-critter-shade: var(--bl-sunk);
+  --bl-critter-detail: var(--bl-ink-3);
+  --bl-critter-eye: var(--bl-surface);
+  --bl-critter-1: #dbe3fa;
+  --bl-critter-2: #f6dcc9;
+  --bl-critter-3: #cfeae4;
+  --bl-critter-4: #e6daf6;
+  --bl-critter-5: #f1e6bf;
+  --bl-critter-6: #f4d6dd;
+}
+
+[data-theme="dark"] {
+  color-scheme: dark;
+  /* warm graphite: the paper's own warmth, a shade lifted panel, and frames drawn softer than the text they hold */
+  --bl-paper: #1a1917;
+  --bl-surface: #22211e;
+  --bl-sunk: #141311;
+  --bl-ink: #ebe5d6;
+  --bl-ink-2: #b5afa1;
+  --bl-ink-3: #948f83;
+  --bl-line: #38362f;
+  --bl-edge: #7d786d;
+  --bl-plate: #0a0a09;
+  --bl-shade: #0e0d0c;
+  --bl-signal: #f26430;
+  --bl-signal-ink: #f26430;
+  --bl-on-signal: #1a1917;
+  --bl-info: #6e8bff;
+  --bl-ok: #3fbf7f;
+  --bl-warn: #f2b735;
+  --bl-fail: #ff5c5c;
+  --bl-series-1: #6e8bff;
+  --bl-series-2: #f26430;
+  --bl-series-3: #2bb5a8;
+  --bl-series-4: #a57bea;
+  /* dark critters stay lit bodies drawn in dark line, as on paper: a light line on a dark body reads as a negative.
+     The line is a shade off the page, so a part drawn as line alone (an antenna, a wheel) still shows */
+  --bl-critter-line: var(--bl-line);
+  --bl-critter-face: #a9a79f;
+  --bl-critter-shade: #75736c;
+  --bl-critter-detail: #4f4c44;
+  --bl-critter-eye: #ece8dd;
+  --bl-critter-1: #8ca1db;
+  --bl-critter-2: #d39878;
+  --bl-critter-3: #72b5a6;
+  --bl-critter-4: #ad97dc;
+  --bl-critter-5: #c6b066;
+  --bl-critter-6: #d68fa0;
+}
+
+/* ── 2. Semantic tokens → Tailwind utilities ─────────────────────────────── */
+@theme inline {
+  --color-paper: var(--bl-paper);
+  --color-surface: var(--bl-surface);
+  --color-sunk: var(--bl-sunk);
+  --color-ink: var(--bl-ink);
+  --color-ink-2: var(--bl-ink-2);
+  --color-ink-3: var(--bl-ink-3);
+  --color-line: var(--bl-line);
+  --color-edge: var(--bl-edge);
+  --color-shade: var(--bl-shade);
+  --color-signal: var(--bl-signal);
+  --color-signal-ink: var(--bl-signal-ink);
+  --color-on-signal: var(--bl-on-signal);
+  --color-info: var(--bl-info);
+  --color-ok: var(--bl-ok);
+  --color-warn: var(--bl-warn);
+  --color-fail: var(--bl-fail);
+  --color-series-1: var(--bl-series-1);
+  --color-series-2: var(--bl-series-2);
+  --color-series-3: var(--bl-series-3);
+  --color-series-4: var(--bl-series-4);
+  --color-critter-line: var(--bl-critter-line);
+  --color-critter-face: var(--bl-critter-face);
+  --color-critter-shade: var(--bl-critter-shade);
+  --color-critter-detail: var(--bl-critter-detail);
+  --color-critter-eye: var(--bl-critter-eye);
+  --color-critter-1: var(--bl-critter-1);
+  --color-critter-2: var(--bl-critter-2);
+  --color-critter-3: var(--bl-critter-3);
+  --color-critter-4: var(--bl-critter-4);
+  --color-critter-5: var(--bl-critter-5);
+  --color-critter-6: var(--bl-critter-6);
+
+  --font-sans: "IBM Plex Sans", ui-sans-serif, system-ui, sans-serif;
+  --font-label: "IBM Plex Sans Condensed", "IBM Plex Sans", ui-sans-serif, sans-serif;
+  --font-mono: "IBM Plex Mono", ui-monospace, "SF Mono", Menlo, monospace;
+
+  /* Machined, not pillowy. */
+  --radius-xs: 1px;
+  --radius-sm: 2px;
+  --radius-md: 3px;
+
+  /* Elevation is a hard offset, never a blur. */
+  --shadow-plate: 2px 2px 0 0 var(--bl-plate);
+  --shadow-plate-lg: 4px 4px 0 0 var(--bl-plate);
+
+  --ease-snap: cubic-bezier(0.2, 0.8, 0.2, 1);
+  --ease-settle: cubic-bezier(0.34, 1.4, 0.64, 1);
+
+  --animate-lamp: bl-lamp 1.6s ease-out infinite;
+  --animate-belt: bl-belt 0.9s linear infinite;
+  --animate-enter: bl-enter 0.28s var(--ease-snap) both;
+  --animate-stamp: bl-stamp 0.42s var(--ease-settle) both;
+  --animate-blink: bl-blink 1.1s steps(2, jump-none) infinite;
+  --animate-draw: bl-draw 0.7s var(--ease-snap) both;
+  --animate-grow: bl-grow 0.6s var(--ease-snap) both;
+
+  @keyframes bl-lamp {
+    0% {
+      transform: scale(1);
+      opacity: 0.7;
+    }
+    100% {
+      transform: scale(2.6);
+      opacity: 0;
+    }
+  }
+  @keyframes bl-belt {
+    to {
+      background-position: var(--bl-belt-shift, 12px) 0;
+    }
+  }
+  @keyframes bl-enter {
+    from {
+      opacity: 0;
+      transform: translateY(4px);
+    }
+  }
+  @keyframes bl-stamp {
+    0% {
+      opacity: 0;
+      transform: rotate(var(--bl-stamp-tilt, -6deg)) scale(1.7);
+    }
+    60% {
+      opacity: 1;
+      transform: rotate(var(--bl-stamp-tilt, -6deg)) scale(0.96);
+    }
+    100% {
+      opacity: 1;
+      transform: rotate(var(--bl-stamp-tilt, -6deg)) scale(1);
+    }
+  }
+  @keyframes bl-blink {
+    50% {
+      opacity: 0.25;
+    }
+  }
+  @keyframes bl-draw {
+    from {
+      stroke-dashoffset: var(--bl-draw-len, 1);
+    }
+    to {
+      stroke-dashoffset: 0;
+    }
+  }
+  @keyframes bl-grow {
+    from {
+      transform: scaleY(0);
+    }
+  }
+}
+
+/*
+ * The same names again on every element that carries a theme. A custom property that names another is worked out
+ * where it is declared, and Tailwind declares these on :root: without this, an element given its own `data-theme`
+ * (`createTheme({ root })`) would recolour the utilities inside it (they read --bl-* directly) but not the SVG of a
+ * chart, a scene or a critter, which reads var(--color-*). Not on the root itself, where Tailwind's own block already
+ * works them out: a page with one theme is styled as it always was. Keep it to the colours of the block above.
+ */
+[data-theme]:not(:root) {
+  --color-paper: var(--bl-paper);
+  --color-surface: var(--bl-surface);
+  --color-sunk: var(--bl-sunk);
+  --color-ink: var(--bl-ink);
+  --color-ink-2: var(--bl-ink-2);
+  --color-ink-3: var(--bl-ink-3);
+  --color-line: var(--bl-line);
+  --color-edge: var(--bl-edge);
+  --color-shade: var(--bl-shade);
+  --color-signal: var(--bl-signal);
+  --color-signal-ink: var(--bl-signal-ink);
+  --color-on-signal: var(--bl-on-signal);
+  --color-info: var(--bl-info);
+  --color-ok: var(--bl-ok);
+  --color-warn: var(--bl-warn);
+  --color-fail: var(--bl-fail);
+  --color-series-1: var(--bl-series-1);
+  --color-series-2: var(--bl-series-2);
+  --color-series-3: var(--bl-series-3);
+  --color-series-4: var(--bl-series-4);
+  --color-critter-line: var(--bl-critter-line);
+  --color-critter-face: var(--bl-critter-face);
+  --color-critter-shade: var(--bl-critter-shade);
+  --color-critter-detail: var(--bl-critter-detail);
+  --color-critter-eye: var(--bl-critter-eye);
+  --color-critter-1: var(--bl-critter-1);
+  --color-critter-2: var(--bl-critter-2);
+  --color-critter-3: var(--bl-critter-3);
+  --color-critter-4: var(--bl-critter-4);
+  --color-critter-5: var(--bl-critter-5);
+  --color-critter-6: var(--bl-critter-6);
+}
+
+/* ── 3. Base ─────────────────────────────────────────────────────────────── */
+@layer base {
+  html {
+    background: var(--bl-paper);
+    color: var(--bl-ink);
+    font-family: var(--font-sans);
+    -webkit-font-smoothing: antialiased;
+    text-rendering: optimizeLegibility;
+    /* a bare native checkbox, radio or range is ink, not the browser's blue */
+    accent-color: var(--bl-ink);
+  }
+  /* an element with a theme of its own (createTheme({ root })): its text and controls, as the page's; its ground is the
+     app's to give (bg-paper, bg-surface) */
+  [data-theme]:not(:root) {
+    color: var(--bl-ink);
+    accent-color: var(--bl-ink);
+  }
+  ::selection {
+    background: var(--bl-signal);
+    color: var(--bl-on-signal);
+  }
+}
+
+/* ── 4. Textures ─────────────────────────────────────────────────────────────
+ * Texture carries meaning, the same way everywhere:
+ *   hatch  → in progress / provisional      cross → rejected / scrap
+ *   dots   → waiting / capacity              grain → physical surface
+ * Colour comes from `currentColor`, so `text-signal tx-hatch` gives an orange hatch.
+ * Each repeating gradient says `in srgb`. A color-mix() stop is not a legacy colour, so without it the gradient
+ * interpolates in oklab, and Firefox paints a repeating gradient in any space but sRGB as a stripe or two.
+ * Between a colour and transparent the space changes nothing else. The plain declaration before each is for engines
+ * that know neither `in srgb` nor color-mix() (Safari before 16.2, Chrome before 111, Firefox before 127): the same
+ * stripes at full strength. Tailwind's own fallback keeps `in srgb`, which those engines drop.
+ */
+/* Uneven ink on a rubber stamp: full strength at the upper left, thinner towards the edges. */
+@utility stamp-ink {
+  mask-image: radial-gradient(circle at 30% 40%, #000 55%, rgb(0 0 0 / 0.72) 100%);
+}
+
+@utility tx-hatch {
+  background-image: repeating-linear-gradient(-45deg, currentColor 0 1px, transparent 1px 6px);
+  background-image: repeating-linear-gradient(
+    in srgb -45deg,
+    color-mix(in srgb, currentColor 55%, transparent) 0 1px,
+    transparent 1px 6px
+  );
+}
+@utility tx-hatch-dense {
+  background-image: repeating-linear-gradient(-45deg, currentColor 0 1px, transparent 1px 3.5px);
+  background-image: repeating-linear-gradient(
+    in srgb -45deg,
+    color-mix(in srgb, currentColor 70%, transparent) 0 1px,
+    transparent 1px 3.5px
+  );
+}
+@utility tx-cross {
+  background-image:
+    repeating-linear-gradient(-45deg, currentColor 0 1px, transparent 1px 6px),
+    repeating-linear-gradient(45deg, currentColor 0 1px, transparent 1px 6px);
+  background-image:
+    repeating-linear-gradient(
+      in srgb -45deg,
+      color-mix(in srgb, currentColor 55%, transparent) 0 1px,
+      transparent 1px 6px
+    ),
+    repeating-linear-gradient(
+      in srgb 45deg,
+      color-mix(in srgb, currentColor 55%, transparent) 0 1px,
+      transparent 1px 6px
+    );
+}
+@utility tx-dots {
+  background-image: radial-gradient(color-mix(in srgb, currentColor 60%, transparent) 0.8px, transparent 1.2px);
+  background-size: 6px 6px;
+}
+/* A moving hatch: the universal "work is happening here" fill. */
+@utility tx-belt {
+  background-image: repeating-linear-gradient(-45deg, currentColor 0 2px, transparent 2px 8px);
+  background-image: repeating-linear-gradient(
+    in srgb -45deg,
+    color-mix(in srgb, currentColor 60%, transparent) 0 2px,
+    transparent 2px 8px
+  );
+  background-size: 11.314px 100%;
+  --bl-belt-shift: 11.314px;
+  animation: var(--animate-belt);
+}
+/* Paper grain: an SVG turbulence overlay. Put on a positioned element. */
+@utility tx-grain {
+  position: relative;
+  &::after {
+    content: "";
+    position: absolute;
+    inset: 0;
+    pointer-events: none;
+    border-radius: inherit;
+    opacity: 0.5;
+    mix-blend-mode: multiply;
+    background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='160' height='160'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.9' numOctaves='2' stitchTiles='stitch'/%3E%3CfeColorMatrix values='0 0 0 0 0  0 0 0 0 0  0 0 0 0 0  0 0 0 .09 0'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)'/%3E%3C/svg%3E");
+  }
+  [data-theme="dark"] &::after {
+    mix-blend-mode: screen;
+    filter: invert(1);
+    opacity: 0.35;
+  }
+}
+
+/* Small caps label used for every piece of chrome text. */
+@utility label {
+  font-family: var(--font-label);
+  font-size: 0.6875rem;
+  line-height: 1rem;
+  font-weight: 600;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+}
+/* Numbers are always mono + tabular so they don't jitter when they tick. */
+@utility num {
+  font-family: var(--font-mono);
+  font-variant-numeric: tabular-nums;
+  letter-spacing: -0.01em;
+}
+/* One focus ring for the whole system. */
+@utility focus-ring {
+  outline: 2px solid var(--bl-info);
+  outline-offset: 2px;
+}
+
+/*
+ * Long-form text (rendered Markdown). Descendants are styled by element, headings by `data-heading="1…4"` on any
+ * element, because a component may not hard-code a heading level. Everything sits inside `:where()`, so each rule has
+ * zero specificity and a utility class on an element inside always wins (a code block keeps its own look).
+ */
+@utility prose {
+  :where(&) {
+    color: var(--bl-ink);
+    font-size: 0.875rem;
+    line-height: 1.5rem;
+    overflow-wrap: break-word;
+  }
+  /* one line of it (Markdown with `inline`, drawn in a span): the size, leading and colour of what holds it */
+  :where(&):where(span) {
+    color: inherit;
+    font-size: inherit;
+    line-height: inherit;
+  }
+
+  /* vertical rhythm: a block is spaced from the block before it, at every depth */
+  :where(&) > * + *,
+  :where(&) :where(blockquote, li, td, th) > * + :where(p, ul, ol, blockquote, pre, table, hr, div, [data-heading]) {
+    margin-top: 0.75rem;
+  }
+  :where(&) :where(li) > :where(ul, ol),
+  :where(&) :where(li) + :where(li) {
+    margin-top: 0.25rem;
+  }
+  /* a loose list (paragraphs inside its items) keeps paragraph spacing between items */
+  :where(&) :where(li:has(> p)) + :where(li) {
+    margin-top: 0.75rem;
+  }
+
+  :where(&) :where([data-heading]) {
+    font-weight: 600;
+    text-wrap: balance;
+  }
+  :where(&) :where([data-heading="1"]) {
+    font-size: 1.25rem;
+    line-height: 1.75rem;
+    letter-spacing: -0.01em;
+  }
+  :where(&) :where([data-heading="2"]) {
+    font-size: 1.0625rem;
+    line-height: 1.5rem;
+    letter-spacing: -0.005em;
+  }
+  :where(&) :where([data-heading="3"]) {
+    font-size: 0.875rem;
+    line-height: 1.5rem;
+  }
+  /* the smallest heading is set like chrome: the `label` role */
+  :where(&) :where([data-heading="4"]) {
+    font-family: var(--font-label);
+    font-size: 0.6875rem;
+    line-height: 1rem;
+    letter-spacing: 0.08em;
+    text-transform: uppercase;
+    color: var(--bl-ink-2);
+  }
+  :where(&) > * + :where([data-heading]) {
+    margin-top: 1.25rem;
+  }
+  :where(&) > :where([data-heading]) + * {
+    margin-top: 0.375rem;
+  }
+
+  :where(&) :where(strong) {
+    font-weight: 600;
+  }
+  :where(&) :where(em) {
+    font-style: italic;
+  }
+  :where(&) :where(del) {
+    color: var(--bl-ink-2);
+    text-decoration-line: line-through;
+  }
+  :where(&) :where(a) {
+    border-radius: var(--radius-xs);
+    color: var(--bl-ink);
+    text-decoration-line: underline;
+    text-decoration-thickness: 1px;
+    text-decoration-color: var(--bl-ink-3);
+    text-underline-offset: 2px;
+  }
+  :where(&) :where(a:hover) {
+    text-decoration-color: currentColor;
+  }
+  :where(&) :where(a:focus-visible) {
+    outline: 2px solid var(--bl-info);
+    outline-offset: 2px;
+  }
+  /* inline code only: a block of code brings its own well */
+  :where(&) :where(code):not(:where(pre *)) {
+    border-radius: var(--radius-xs);
+    background: var(--bl-sunk);
+    padding: 0.0625rem 0.25rem;
+    font-family: var(--font-mono);
+    font-size: 0.93em;
+    font-variant-numeric: tabular-nums;
+    letter-spacing: -0.01em;
+  }
+
+  :where(&) :where(ul) {
+    list-style-type: square;
+    padding-left: 1.25rem;
+  }
+  :where(&) :where(ol) {
+    list-style-type: decimal;
+    padding-left: 1.75rem;
+  }
+  :where(&) :where(li)::marker {
+    color: var(--bl-ink-3);
+  }
+  :where(&) :where(ol > li)::marker {
+    font-family: var(--font-mono);
+    font-size: 0.8125rem;
+    font-variant-numeric: tabular-nums;
+  }
+  /* task-list items: a drawn box stands where the marker would. Done is a filled box with a tick, not a colour alone */
+  :where(&) :where(li:has(> input[type="checkbox"])) {
+    list-style-type: none;
+  }
+  :where(&) :where(li > input[type="checkbox"]) {
+    appearance: none;
+    display: inline-grid;
+    width: 0.875rem;
+    height: 0.875rem;
+    margin: 0 0.375rem 0 -1.25rem;
+    border: 1px solid var(--bl-ink);
+    border-radius: var(--radius-xs);
+    background: var(--bl-surface);
+    vertical-align: -0.125rem;
+  }
+  :where(&) :where(li > input[type="checkbox"]:checked) {
+    background: var(--bl-ink);
+  }
+  :where(&) :where(li > input[type="checkbox"]:checked)::before {
+    content: "";
+    background: var(--bl-surface);
+    clip-path: polygon(13% 52%, 24% 41%, 42% 59%, 77% 20%, 88% 30%, 42% 82%);
+  }
+  :where(&) :where(li > input[type="checkbox"]:focus-visible) {
+    outline: 2px solid var(--bl-info);
+    outline-offset: 2px;
+  }
+
+  :where(&) :where(blockquote) {
+    border-left: 1px solid var(--bl-line);
+    padding-left: 0.75rem;
+    color: var(--bl-ink-2);
+  }
+  :where(&) :where(hr) {
+    border: 0;
+    border-top: 1px solid var(--bl-line);
+  }
+  :where(&) > * + :where(hr),
+  :where(&) > :where(hr) + * {
+    margin-top: 1rem;
+  }
+  :where(&) :where(img) {
+    border: 1px solid var(--bl-line);
+    border-radius: var(--radius-sm);
+  }
+
+  :where(&) :where(table) {
+    width: 100%;
+    border-collapse: collapse;
+    text-align: left;
+    font-size: 0.8125rem;
+    line-height: 1.25rem;
+  }
+  :where(&) :where(th, td) {
+    padding: 0.375rem 0.75rem;
+    vertical-align: top;
+  }
+  :where(&) :where(th) {
+    border-bottom: 1px solid var(--bl-ink);
+    font-family: var(--font-label);
+    font-size: 0.6875rem;
+    font-weight: 600;
+    letter-spacing: 0.08em;
+    text-transform: uppercase;
+    white-space: nowrap;
+    color: var(--bl-ink-2);
+  }
+  :where(&) :where(td) {
+    border-bottom: 1px solid var(--bl-line);
+  }
+  :where(&) :where(tr:last-child > td) {
+    border-bottom: 0;
+  }
+}
+
+/* ── 5. Isometric scene motion (SVG) ─────────────────────────────────────── */
+@keyframes iso-travel {
+  from {
+    transform: translate(0px, 0px);
+  }
+  to {
+    transform: translate(var(--iso-dx), var(--iso-dy));
+  }
+}
+@keyframes iso-press {
+  0%,
+  100% {
+    transform: translateY(0);
+  }
+  45%,
+  55% {
+    transform: translateY(var(--iso-stroke, 8px));
+  }
+}
+@keyframes iso-hover {
+  0%,
+  100% {
+    transform: translateY(0);
+  }
+  50% {
+    /* an agent's bob shrinks with a small unit (isoAgent sets it) */
+    transform: translateY(calc(-1 * var(--iso-bob, 3px)));
+  }
+}
+@keyframes iso-flow {
+  to {
+    stroke-dashoffset: -16;
+  }
+}
+@keyframes iso-ring {
+  0% {
+    transform: scale(0.6);
+    opacity: 0.9;
+  }
+  100% {
+    transform: scale(2.4);
+    opacity: 0;
+  }
+}
+/* A mast's rings: each goes out from the dish and stays clear for most of the way, fading only at the end. Its line is
+   --iso-ring-w wide in the drawing whatever its swell (its stroke-width divided by the scale, every tenth of the
+   way): it thins and thickens with the scene as the rings and the gaps between them do, so the rings stay apart when
+   the scene is drawn small. */
+@keyframes iso-wave {
+  0% {
+    transform: scale(0.6);
+    opacity: 0;
+    stroke-width: calc(var(--iso-ring-w) / 0.6);
+  }
+  10% {
+    stroke-width: calc(var(--iso-ring-w) / 0.78);
+  }
+  12% {
+    opacity: 1;
+  }
+  20% {
+    stroke-width: calc(var(--iso-ring-w) / 0.96);
+  }
+  30% {
+    stroke-width: calc(var(--iso-ring-w) / 1.14);
+  }
+  40% {
+    stroke-width: calc(var(--iso-ring-w) / 1.32);
+  }
+  50% {
+    stroke-width: calc(var(--iso-ring-w) / 1.5);
+  }
+  60% {
+    stroke-width: calc(var(--iso-ring-w) / 1.68);
+  }
+  65% {
+    opacity: 0.85;
+  }
+  70% {
+    stroke-width: calc(var(--iso-ring-w) / 1.86);
+  }
+  80% {
+    stroke-width: calc(var(--iso-ring-w) / 2.04);
+  }
+  90% {
+    stroke-width: calc(var(--iso-ring-w) / 2.22);
+  }
+  100% {
+    transform: scale(2.4);
+    opacity: 0;
+    stroke-width: calc(var(--iso-ring-w) / 2.4);
+  }
+}
+@keyframes iso-shake {
+  0%,
+  100% {
+    transform: translateX(0);
+  }
+  25% {
+    transform: translateX(-1.2px);
+  }
+  75% {
+    transform: translateX(1.2px);
+  }
+}
+@keyframes iso-route {
+  from {
+    offset-distance: 0%;
+  }
+  to {
+    offset-distance: 100%;
+  }
+}
+/* A robot arm: rest over the pick, swing to the place, rest, swing back. --iso-a / --iso-b are the two angles. */
+@keyframes iso-arm {
+  0%,
+  12% {
+    transform: rotate(var(--iso-a));
+    animation-timing-function: cubic-bezier(0.6, 0, 0.35, 1);
+  }
+  42%,
+  62% {
+    transform: rotate(var(--iso-b));
+    animation-timing-function: cubic-bezier(0.6, 0, 0.35, 1);
+  }
+  92%,
+  100% {
+    transform: rotate(var(--iso-a));
+  }
+}
+/* Its quill: down and up at the pick, down and up at the place. */
+@keyframes iso-quill {
+  0%,
+  12%,
+  42%,
+  54%,
+  100% {
+    transform: translateY(0);
+    animation-timing-function: ease-in;
+  }
+  6% {
+    transform: translateY(var(--iso-drop-a));
+    animation-timing-function: ease-out;
+  }
+  48% {
+    transform: translateY(var(--iso-drop-b));
+    animation-timing-function: ease-out;
+  }
+}
+/* What it holds: picked up at the bottom of the first dip, let go at the bottom of the second. Opacity, not
+   visibility: the scene shows the crate's copies with visibility, and a child's own visibility would override it. */
+@keyframes iso-grip {
+  0% {
+    opacity: 0;
+  }
+  6% {
+    opacity: 1;
+  }
+  48% {
+    opacity: 0;
+  }
+}
+/* The crate an arm picks next, waiting on its pick: there while the gripper is empty, the other half of iso-grip. */
+@keyframes iso-wait {
+  0% {
+    opacity: 1;
+  }
+  6% {
+    opacity: 0;
+  }
+  48% {
+    opacity: 1;
+  }
+}
+/* A rack's stacker crane: rest at the in-feed, run out to the slot, wait there, run back. The loop moves
+   --iso-stack-at, how far out it is (0 at the in-feed, 1 at the slot); the crane's own style turns that into where it
+   stands (--iso-stack-dx / -dy, the run on screen) and how high its carriage is (--iso-stack-lift, up), on the same
+   beat, and its crate is held from the in-feed to the rack's face on the iso-grip beat. The run and the lift are
+   numbers in grid units, times --iso-stack-u (the scene's unit, in px, never glided: another unit applies at once).
+   The loop never reads the slot: a new one (the rack's count changed) is glided to by a transition on the run and the
+   lift, wherever the crane is in its cycle, instead of rescaling the path under it at once. Registered, so that they
+   animate. */
+@property --iso-stack-at {
+  syntax: "<number>";
+  inherits: false;
+  initial-value: 0;
+}
+@property --iso-stack-dx {
+  syntax: "<number>";
+  inherits: false;
+  initial-value: 0;
+}
+@property --iso-stack-dy {
+  syntax: "<number>";
+  inherits: false;
+  initial-value: 0;
+}
+@property --iso-stack-lift {
+  syntax: "<number>";
+  inherits: false;
+  initial-value: 0;
+}
+@keyframes iso-stack {
+  0%,
+  12% {
+    --iso-stack-at: 0;
+    animation-timing-function: cubic-bezier(0.6, 0, 0.35, 1);
+  }
+  42%,
+  62% {
+    --iso-stack-at: 1;
+    animation-timing-function: cubic-bezier(0.6, 0, 0.35, 1);
+  }
+  92%,
+  100% {
+    --iso-stack-at: 0;
+  }
+}
+@keyframes iso-spin {
+  to {
+    transform: rotate(360deg);
+  }
+}
+@keyframes iso-puff {
+  0% {
+    transform: translateY(0) scale(0.6);
+    opacity: 0;
+  }
+  20% {
+    opacity: 0.9;
+  }
+  100% {
+    transform: translateY(-16px) scale(1.5);
+    opacity: 0;
+  }
+}
+.iso-ring {
+  transform-box: fill-box;
+  transform-origin: center;
+  animation: iso-ring 1.8s ease-out infinite;
+}
+
+/* ── 5b. Critter motion (SVG) ──────────────────────────────────────────────── */
+/* Each loop starts and ends at no change, so the still pose is what reduced motion shows. --cr-a is the reach. */
+[data-critter] g {
+  transform-origin: 0 0;
+}
+@keyframes critter-bob {
+  0%,
+  100% {
+    transform: translateY(0);
+  }
+  50% {
+    transform: translateY(calc(-1 * var(--cr-a, 1px)));
+  }
+}
+@keyframes critter-nod {
+  0%,
+  100% {
+    transform: rotate(0deg);
+  }
+  50% {
+    transform: rotate(var(--cr-a, 5deg));
+  }
+}
+@keyframes critter-tap {
+  0%,
+  50%,
+  100% {
+    transform: rotate(0deg);
+  }
+  25% {
+    transform: rotate(var(--cr-a, 14deg));
+  }
+}
+@keyframes critter-swing {
+  0%,
+  100% {
+    transform: rotate(0deg);
+  }
+  25% {
+    transform: rotate(var(--cr-a, 10deg));
+  }
+  75% {
+    transform: rotate(calc(-1 * var(--cr-a, 10deg)));
+  }
+}
+@keyframes critter-scan {
+  0%,
+  100% {
+    transform: translateX(0);
+  }
+  25% {
+    transform: translateX(var(--cr-a, 1px));
+  }
+  75% {
+    transform: translateX(calc(-1 * var(--cr-a, 1px)));
+  }
+}
+@keyframes critter-spin {
+  from {
+    transform: rotate(0deg);
+  }
+  to {
+    transform: rotate(360deg);
+  }
+}
+@keyframes critter-talk {
+  0%,
+  100% {
+    transform: scaleY(1);
+  }
+  50% {
+    transform: scaleY(var(--cr-a, 0.4));
+  }
+}
+@keyframes critter-type {
+  0%,
+  50%,
+  100% {
+    transform: translateY(0);
+  }
+  25% {
+    transform: translateY(var(--cr-a, 1px));
+  }
+}
+@keyframes critter-beat {
+  0%,
+  100% {
+    opacity: 1;
+  }
+  50% {
+    opacity: 0.25;
+  }
+}
+
+/* ── 6. Motion is information, so it can be turned off without losing any ── */
+@media (prefers-reduced-motion: reduce) {
+  *,
+  *::before,
+  *::after {
+    animation-duration: 0.001ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.001ms !important;
+    /* a crate's legs and a lane's showing wait for nothing: it is drawn where it ends, in one change */
+    transition-delay: 0s !important;
+  }
+}

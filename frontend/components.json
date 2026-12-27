@@ -1,0 +1,11 @@
+{
+  "$schema": "https://ui.shadcn.com/schema.json",
+  "style": "new-york",
+  "rsc": false,
+  "tsx": true,
+  "tailwind": { "config": "", "css": "src/app.css", "baseColor": "neutral", "cssVariables": true },
+  "aliases": { "components": "@/components", "utils": "@/lib/utils", "ui": "@/components/ui", "lib": "@/lib" },
+  "registries": {
+    "@kitbash": "https://raw.githubusercontent.com/plattegruber/kitbash-ui/04043f75a8d235b106cd4edebe9fbbbf9b0dd47c/r/{name}.json"
+  }
+}

@@ -1,0 +1,53 @@
+## Purpose
+
+Gives the user one place to see where every project is, what is moving, and what is waiting for them.
+
+## ADDED Requirements
+
+### Requirement: Factory floor
+The control room SHALL show an isometric factory floor with stations for Spec, Build, Test, Approval and Deploy, and every available project as an item at the station that matches its real state.
+
+#### Scenario: Build moves to checks
+- **WHEN** a project's agent run ends and its checks begin
+- **THEN** its item moves from Build to Test without a manual refresh
+
+#### Scenario: Another attempt
+- **WHEN** checks fail and another attempt starts
+- **THEN** the item goes back from Test to Build and the rework path is shown as active
+
+#### Scenario: Only real activity moves
+- **WHEN** no operation is active in any project
+- **THEN** nothing on the floor is shown as running
+
+### Requirement: Project list
+The control room SHALL also list every project as text with its step, state and current attempt, so that nothing can be learned only from the graphic. Selecting a project SHALL open it.
+
+#### Scenario: Open a project
+- **WHEN** the user selects a project in the list
+- **THEN** its view opens at the step it is currently in
+
+#### Scenario: No projects
+- **WHEN** there are no projects
+- **THEN** the control room offers to create a project or add an existing one
+
+### Requirement: Attention items
+The control room SHALL show what is waiting for the user: a spec to approve, a deploy to approve, and builds or deploys that failed or were interrupted. Each item SHALL lead to the place where the user can act. The number of items SHALL be shown next to the control room entry for all projects, and next to the Spec, Build and Deploy tabs of an open project for that step.
+
+#### Scenario: Deploy waiting
+- **WHEN** a build passes
+- **THEN** an attention item appears that opens the project's Deploy step
+
+#### Scenario: Handled
+- **WHEN** the user acts on the item so that it no longer applies
+- **THEN** it disappears
+
+#### Scenario: Numbers
+- **WHEN** one project has a deploy to approve and another has a spec to approve
+- **THEN** the control room entry shows 2, and the Deploy tab of the first project shows 1
+
+### Requirement: Stop from the control room
+The user SHALL be able to stop any active operation from the control room.
+
+#### Scenario: Stop one project
+- **WHEN** two projects are building and the user stops one there
+- **THEN** only that build stops

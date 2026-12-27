@@ -1,0 +1,2 @@
+{"type":"step_start","timestamp":1798304132836,"sessionID":"ses_d4cb8929dffe1g3g1t1uVYj7ni","part":{"id":"prt_2b3476ee4001G4i4H8VRPGeZFZ","sessionID":"ses_d4cb8929dffe1g3g1t1uVYj7ni","messageID":"msg_2b3476eb3001tTi4bM7VNVCgXB","type":"step-start","snapshot":"4b825dc642cb6eb9a060e54bf8d69288fbee4904"}}
+{"type":"error","timestamp":1798304132872,"sessionID":"ses_d4cb8929dffe1g3g1t1uVYj7ni","error":{"type":"provider.auth","message":"Missing Authentication header","status":401,"response":{"body":"{\"error\":{\"message\":\"Missing Authentication header\",\"code\":401}}"}}}

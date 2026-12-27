@@ -1,0 +1,8 @@
+{"type":"system","subtype":"hook_started","hook_name":"SessionStart:resume","hook_event":"SessionStart","session_id":"dcd2c4d6-2ee2-429d-901c-0205cdb01111"}
+{"type":"system","subtype":"hook_started","hook_name":"SessionStart:resume","hook_event":"SessionStart","session_id":"dcd2c4d6-2ee2-429d-901c-0205cdb01111"}
+{"type":"system","subtype":"hook_response","hook_name":"SessionStart:resume","hook_event":"SessionStart","session_id":"dcd2c4d6-2ee2-429d-901c-0205cdb01111","output":"example hook output"}
+{"type":"system","subtype":"hook_response","hook_name":"SessionStart:resume","hook_event":"SessionStart","session_id":"dcd2c4d6-2ee2-429d-901c-0205cdb01111","output":"example hook output"}
+{"type":"system","subtype":"init","session_id":"dcd2c4d6-2ee2-429d-901c-0205cdb01111","cwd":"/project","model":"claude-sonnet-5-6","permissionMode":"auto","claude_code_version":"2.1.358","tools":["Bash","Edit","Read","Write"]}
+{"type":"assistant","session_id":"dcd2c4d6-2ee2-429d-901c-0205cdb01111","message":{"model":"claude-sonnet-5-6","id":"msg_011CiQfmk76gNvqckgD1n97c","type":"message","role":"assistant","content":[{"type":"text","text":"hello.txt"}],"stop_reason":null}}
+{"type":"rate_limit_event","session_id":"dcd2c4d6-2ee2-429d-901c-0205cdb01111","rate_limit_info":{"status":"allowed"}}
+{"type":"result","subtype":"success","is_error":false,"result":"hello.txt","session_id":"dcd2c4d6-2ee2-429d-901c-0205cdb01111","num_turns":1,"total_cost_usd":0.0841345,"permission_denials":[],"terminal_reason":"completed"}
