@@ -23,9 +23,12 @@ var (
 type Kind string
 
 const (
-	Chat   Kind = "chat"
-	Build  Kind = "build"
-	Deploy Kind = "deploy"
+	// Chat is a reply in the spec chat.
+	Chat Kind = "chat"
+	// Question is a reply in the general chat.
+	Question Kind = "question"
+	Build    Kind = "build"
+	Deploy   Kind = "deploy"
 )
 
 type Operation struct {

@@ -27,12 +27,17 @@ type Request struct {
 	Env []string
 	// Session continues an earlier conversation. A new one starts when it is empty.
 	Session string
-	// EditOnly limits the agent to reading, and to editing files below this folder of the project,
-	// whatever the permission level is.
+	// EditOnly is the only folder of the project that the file tools may change. Commands follow the
+	// permission level and can still write elsewhere. Claude Code cannot combine this with a permission
+	// level, so there only the prompt asks for it.
 	EditOnly string
+	// ReadOnly takes the file tools that write away, with the same limit for commands.
+	ReadOnly bool
 	// Timeout is unlimited when zero.
 	Timeout time.Duration
 }
+
+func (r Request) limited() bool { return r.EditOnly != "" || r.ReadOnly }
 
 type EventKind string
 
@@ -103,7 +108,7 @@ func (r *runner) Run(ctx context.Context, req Request, onEvent func(Event)) (Res
 	var p parser
 	if r.cli == OpenCode {
 		cmd.Args = openCodeArgs(r.config, req)
-		if req.EditOnly != "" {
+		if req.limited() {
 			limits, err := openCodeLimits(req.EditOnly)
 			if err != nil {
 				return Result{}, err

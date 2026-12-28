@@ -12,6 +12,7 @@
   import BuildView from "./BuildView.svelte";
   import DeployView from "./DeployView.svelte";
   import FileEditor from "./FileEditor.svelte";
+  import QuestionView from "./QuestionView.svelte";
   import SpecView from "./SpecView.svelte";
   import WaitingBadge from "./WaitingBadge.svelte";
 
@@ -72,6 +73,7 @@
           {#if name === "build.md"}{@render step("build", "Build")}{/if}
           {#if name === "deploy.md"}{@render step("deploy", "Deploy")}{/if}
         {/each}
+        <Tab id="chat">Chat</Tab>
       </TabList>
       {#each files as { name, hint } (name)}
         <TabPanel id={name} class="flex min-h-0 flex-1 flex-col">
@@ -86,6 +88,9 @@
       </TabPanel>
       <TabPanel id="deploy" class="min-h-0 flex-1 overflow-y-auto">
         <DeployView {project} onOpenBuild={() => (tab = "build")} onEdit={() => (tab = "deploy.md")} />
+      </TabPanel>
+      <TabPanel id="chat" class="flex min-h-0 flex-1 flex-col">
+        <QuestionView projectId={project.id} />
       </TabPanel>
     </Tabs>
   {/if}

@@ -7,15 +7,15 @@ Gives the user one place to see where every project is, what is moving, and what
 ## Requirements
 
 ### Requirement: Factory floor
-The control room SHALL show an isometric factory floor with stations for Spec, Build, Test, Approval and Deploy, and every available project as an item at the station that matches its real state.
+The control room SHALL show an isometric factory floor with stations for Spec, Build, Test, Approval and Deploy, and every available project as an item at the station that matches its real state. A running build SHALL be at Build for its whole loop, including the checks. A build that failed, was stopped or was interrupted SHALL be at Test.
 
-#### Scenario: Build moves to checks
-- **WHEN** a project's agent run ends and its checks begin
-- **THEN** its item moves from Build to Test without a manual refresh
+#### Scenario: Checks of a build
+- **WHEN** a build runs its checks, before the first attempt or after one
+- **THEN** its item is at Build and its text says that goals are being checked
 
 #### Scenario: Another attempt
 - **WHEN** checks fail and another attempt starts
-- **THEN** the item goes back from Test to Build and the rework path is shown as active
+- **THEN** the item stays at Build and the rework path is shown as active
 
 #### Scenario: Only real activity moves
 - **WHEN** no operation is active in any project

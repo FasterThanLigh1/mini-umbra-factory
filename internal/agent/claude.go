@@ -13,9 +13,8 @@ func claudeArgs(config Config, req Request) []string {
 	if config.Model != "" {
 		args = append(args, "--model", config.Model)
 	}
-	if req.EditOnly != "" {
-		// An Edit rule covers every tool that writes files, and dontAsk denies what no rule allows.
-		return append(args, "--allowedTools", "Edit("+req.EditOnly+"/**)", "--permission-mode", "dontAsk", "--permission-prompts", "none")
+	if req.ReadOnly {
+		args = append(args, "--disallowedTools", "Edit", "Write", "NotebookEdit")
 	}
 	switch config.Permission {
 	case Bypass:

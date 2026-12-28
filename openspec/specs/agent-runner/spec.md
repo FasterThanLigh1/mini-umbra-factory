@@ -77,7 +77,7 @@ The system SHALL keep the Mac from going to idle sleep while a chat turn, build 
 - **THEN** it no longer keeps the Mac awake
 
 ### Requirement: One operation per project
-The system SHALL allow at most one active chat turn, build or deploy per project, and SHALL allow different projects to be active at the same time.
+The system SHALL allow at most one active reply in either chat, build or deploy per project, and SHALL allow different projects to be active at the same time.
 
 #### Scenario: Two projects
 - **WHEN** the user starts builds in two different projects

@@ -29,6 +29,7 @@ type Core struct {
 	Projects   *project.Manager
 	Settings   *settings.Manager
 	Chats      *spec.Chats
+	Questions  *spec.Chats
 	Approvals  *goals.Approvals
 	Builds     *build.Builder
 	Deploys    *deploy.Deployer
@@ -127,11 +128,31 @@ func (s *Service) SendMessage(id, message string) error {
 	})
 }
 
-// StartChatOver is an operation too, so that it cannot get in the way of a reply.
 func (s *Service) StartChatOver(id string) error {
+	return s.startOver(id, factory.Chat, s.Chats)
+}
+
+// QuestionTranscript is ChatTranscript for the general chat.
+func (s *Service) QuestionTranscript(id string, skip int) ([]spec.Entry, error) {
+	return s.Questions.Transcript(id, skip)
+}
+
+// SendQuestion is SendMessage for the general chat.
+func (s *Service) SendQuestion(id, message string) error {
+	return s.start(id, factory.Question, func(ctx context.Context) (runner, error) {
+		return s.Questions.Begin(ctx, id, message)
+	})
+}
+
+func (s *Service) StartQuestionsOver(id string) error {
+	return s.startOver(id, factory.Question, s.Questions)
+}
+
+// startOver is an operation too, so that it cannot get in the way of a reply.
+func (s *Service) startOver(id string, kind factory.Kind, chats *spec.Chats) error {
 	done := make(chan error, 1)
-	err := s.Operations.Start(id, factory.Chat, func(context.Context, factory.Report) error {
-		done <- s.Chats.StartOver(id)
+	err := s.Operations.Start(id, kind, func(context.Context, factory.Report) error {
+		done <- chats.StartOver(id)
 		return nil
 	})
 	if err != nil {

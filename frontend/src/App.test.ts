@@ -11,6 +11,7 @@ vi.mock("./lib/api", () => ({
   ProjectStatuses: vi.fn(),
   ActiveOperations: vi.fn(),
   ChatTranscript: vi.fn(),
+  QuestionTranscript: vi.fn(),
   ReviewSpec: vi.fn(),
   ApproveSpec: vi.fn(),
   StopOperation: vi.fn(),
@@ -63,6 +64,7 @@ function statusOf(project: Project): ProjectStatus {
     project,
     state: project.missing ? State.Missing : State.Drafting,
     active: false,
+    answering: false,
     attempt: 0,
     maxAttempts: 5,
     end: "" as ProjectStatus["end"],
@@ -87,6 +89,7 @@ beforeEach(() => {
   });
   mocked.ActiveOperations.mockResolvedValue({ seq: 1, active: [] });
   mocked.ChatTranscript.mockResolvedValue([]);
+  mocked.QuestionTranscript.mockResolvedValue([]);
   mocked.ReviewSpec.mockImplementation(
     async () =>
       ({
@@ -458,8 +461,13 @@ test("moves a project on the floor when an event says that something changed", a
   expect(names()).toContain("game, running, at Build");
   states = { game: { state: State.Checking, active: true, attempt: 1 } };
   emit("changed", "game");
-  await eventually(() => expect(names()).toContain("game, running, at Test"));
-  expect(find("nav button", "game").textContent).toContain("Test · Attempt 1 of 5: checking goals");
+  await eventually(() =>
+    expect(find("nav button", "game").textContent).toContain("Build · Attempt 1 of 5: checking goals"),
+  );
+  expect(names()).toContain("game, running, at Build");
+  states = { game: { state: State.BuildFailed } };
+  emit("finished", "game");
+  await eventually(() => expect(names()).toContain("game, failed, at Test"));
 });
 
 test("does not read everything again for each line of output", async () => {

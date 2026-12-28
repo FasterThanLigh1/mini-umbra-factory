@@ -62,7 +62,7 @@ function chatItem({ kind, tool = "", text, files }: ChatEntry, id: string, live:
     case Kind.New:
       return notice("idle", "New conversation", text);
     case Kind.OtherFiles:
-      return notice("blocked", "Files outside .factory/ changed during this reply", (files ?? []).join(", "));
+      return notice("blocked", "Files changed that this chat should not touch", (files ?? []).join(", "));
     case Kind.Stopped:
       return notice("idle", "You stopped this reply");
     case Kind.Failed:

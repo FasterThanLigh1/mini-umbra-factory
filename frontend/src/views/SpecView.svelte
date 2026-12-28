@@ -3,15 +3,10 @@
   import { State as Approval } from "../../bindings/umbra-factory/internal/goals/models";
   import Button from "../kitbash/svelte/Button.svelte";
   import Callout from "../kitbash/svelte/Callout.svelte";
-  import ChatComposer from "../kitbash/svelte/ChatComposer.svelte";
-  import ChatThread from "../kitbash/svelte/ChatThread.svelte";
-  import ScrollFollow from "../kitbash/svelte/ScrollFollow.svelte";
-  import StatusLamp from "../kitbash/svelte/StatusLamp.svelte";
   import {
     ActiveOperations,
     ApproveSpec,
     ChatTranscript,
-    openLink,
     RestoreSpec,
     ReviewSpec,
     SendMessage,
@@ -20,10 +15,10 @@
     type ChatEntry,
     type Review,
   } from "../lib/api";
-  import { chatItems, fixMessage } from "../lib/chat";
-  import { messages } from "../lib/drafts.svelte";
+  import { fixMessage } from "../lib/chat";
   import { messageOf } from "../lib/errors";
   import { watchProject } from "../lib/watch";
+  import ChatPane from "./ChatPane.svelte";
   import ConfirmDialog from "./ConfirmDialog.svelte";
   import SpecReview from "./SpecReview.svelte";
 
@@ -42,12 +37,11 @@
   /** What is active in this project, or empty. */
   let active = $state("");
   let pending = $state(false);
-  let confirming = $state<"" | "start over" | "restore">("");
+  let restoring = $state(false);
   let loadError = $state("");
   let error = $state("");
 
   const replying = $derived(active === Kind.Chat);
-  const items = $derived(chatItems(entries, replying));
   const canApprove = $derived(
     active === "" && review !== undefined && review.state !== Approval.Approved && review.problem === "",
   );
@@ -103,13 +97,12 @@
   async function restore(seen: Review) {
     review = await RestoreSpec(projectId, seen.spec.hash, seen.goals.hash);
     error = review.state === Approval.Approved ? "" : CHANGED;
-    confirming = "";
+    restoring = false;
     onChanged();
   }
 
   async function startOver() {
     await StartChatOver(projectId);
-    confirming = "";
     refresh();
   }
 </script>
@@ -124,39 +117,19 @@
     <Callout status="failed" title="That did not work" detail={error} class="whitespace-pre-line" />
   {/if}
   <div class="grid min-h-0 flex-1 grid-cols-2 gap-5">
-    <section class="flex min-h-0 min-w-0 flex-col gap-3" aria-label="Chat">
-      <div class="flex h-8 items-center gap-3 pl-1">
-        <div class="flex-1">
-          {#if replying}<StatusLamp status="running" label="Replying" size="sm" />{/if}
-        </div>
-        <Button
-          variant="ghost"
-          size="sm"
-          disabled={active !== "" || entries.length === 0}
-          onclick={() => (confirming = "start over")}>Start over…</Button
-        >
-      </div>
-      <ScrollFollow label="Conversation" class="min-h-0 flex-1">
-        <ChatThread
-          {items}
-          turn={replying ? "running" : "idle"}
-          empty="Describe what you want to build. The agent asks questions, then writes the spec and the goals."
-          onOpen={openLink}
-        />
-      </ScrollFollow>
-      <!-- An approval that waits for the user counts as an open question, so that Approve is the primary button. -->
-      <ChatComposer
-        bind:value={() => messages[projectId] ?? "", (text) => (messages[projectId] = text)}
-        label="Message"
-        placeholder="Message"
-        turn={replying ? "running" : "idle"}
-        questions={canApprove ? 1 : 0}
-        disabled={active !== "" && !replying}
-        hint={active !== "" && !replying ? "The chat is available again when the current operation ends." : undefined}
-        onSubmit={send}
-        onStop={stop}
-      />
-    </section>
+    <!-- An approval that waits for the user counts as an open question, so that Approve is the primary button. -->
+    <ChatPane
+      {entries}
+      {replying}
+      busy={active !== ""}
+      draft={projectId}
+      empty="Describe what you want to build. The agent asks questions, then writes the spec and the goals."
+      startOverNote="The agent forgets this conversation, but you can still read it here. The spec and the goals stay as they are."
+      questions={canApprove ? 1 : 0}
+      onSend={send}
+      onStop={stop}
+      onStartOver={startOver}
+    />
     <section class="min-h-0 min-w-0 overflow-y-auto p-1" aria-label="Spec and goals">
       {#if review}
         {const seen = $derived(review)}
@@ -166,7 +139,7 @@
           busy={active !== ""}
           {pending}
           onApprove={() => approve(seen)}
-          onRestore={() => (confirming = "restore")}
+          onRestore={() => (restoring = true)}
           onFix={() => send(fixMessage(seen))}
           {onOpenBuild}
         />
@@ -175,19 +148,13 @@
   </div>
 </div>
 
-{#if confirming === "start over"}
-  <ConfirmDialog title="Start a new conversation?" action="Start over" onClose={() => (confirming = "")} onConfirm={startOver}>
-    <p class="text-sm text-ink-2">
-      The agent forgets this conversation, but you can still read it here. The spec and the goals stay as they are.
-    </p>
-  </ConfirmDialog>
-{:else if confirming === "restore" && review}
+{#if restoring && review}
   {const seen = $derived(review)}
   <ConfirmDialog
     title="Restore the approved version?"
     action="Restore"
     variant="danger"
-    onClose={() => (confirming = "")}
+    onClose={() => (restoring = false)}
     onConfirm={() => restore(seen)}
   >
     <p class="text-sm text-ink-2">The changes to spec.md and goals.json since your approval are lost.</p>

@@ -71,6 +71,7 @@ func main() {
 		Projects:   projects,
 		Settings:   config,
 		Chats:      spec.NewChats(appData, projects, config.Choose, agent.New),
+		Questions:  spec.NewQuestions(appData, projects, config.Choose, agent.New, builds.Report, deploys.Report),
 		Approvals:  approvals,
 		Builds:     builds,
 		Deploys:    deploys,

@@ -11,8 +11,10 @@ export interface Draft {
 /** Open files by project and name. They live here so that switching view does not lose unsaved text. */
 export const drafts: Record<string, Draft> = $state({});
 
-/** Chat messages that are not sent yet, by project. */
+/** Chat messages that are not sent yet: by project for the spec chat, by questionDraft for the general one. */
 export const messages: Record<string, string> = $state({});
+
+export const questionDraft = (projectId: string) => `${projectId}/questions`;
 
 export function draftKey(projectId: string, name: string): string {
   return `${projectId}/${name}`;
@@ -32,6 +34,7 @@ export function anyUnsaved(): boolean {
 
 export function forgetDrafts(projectId: string): void {
   delete messages[projectId];
+  delete messages[questionDraft(projectId)];
   for (const key of Object.keys(drafts)) {
     if (key.startsWith(`${projectId}/`)) delete drafts[key];
   }

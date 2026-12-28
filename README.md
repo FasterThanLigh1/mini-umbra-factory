@@ -63,7 +63,11 @@ The build ends when all goals pass or the attempts run out (5 by default, 30 min
 
 Write your deploy steps in `deploy.md` first: the default publishes nothing. The **Deploy** tab then shows the exact instructions, branch and commit. Press **Approve and deploy** to run them once, on the commit that passed. The app does not verify the result, so check it yourself.
 
-### 5. Keep the result
+### 5. Ask questions
+
+The **Chat** tab answers questions about the project at any point between runs: which tests pass, how one failed, what an attempt changed. The agent gets the results of the builds, the output of the checks and the last deploy. It can run commands, such as the tests, but is told not to change anything. Changes belong in a build, or in the spec.
+
+### 6. Keep the result
 
 Merge the factory branch yourself when you are happy with it. A new build starts from the branch that is checked out, which after a build is the last factory branch.
 
@@ -142,7 +146,7 @@ npx shadcn@4.24.1 add @kitbash/svelte --overwrite
 - The agent runs with your user account and can reach your files. The app compares goals with a copy in memory, which catches accidents and simple tampering, not a determined process.
 - The agent can weaken what a check depends on, for example a test file. Review the commits before you merge.
 - During a build, `git push` to the configured remotes is blocked, but a push to a full URL or with another tool is not. A deploy may push.
-- In the spec chat, OpenCode is kept to `.factory/` through an undocumented setting of its CLI (tested with 2.6.7). For both CLIs, the app warns when a reply changed other files.
+- Both chats run commands with the permission level of the project, and a command can write anywhere. In the spec chat, Claude Code is only told to stay in `.factory/`; the file tools of OpenCode are kept there through an undocumented setting of its CLI. In the general chat, neither CLI has its file tools. The app warns when a reply changed files that it should not, but Git does not show it ignored files.
 - Do not edit a project while it builds: your changes would end up in the commit of the attempt.
 - These commits skip your Git hooks and commit signing.
 - Stop ends the processes that the agent started. A program supplied by macOS that detaches itself at the right moment can escape.

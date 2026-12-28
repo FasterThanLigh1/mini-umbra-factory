@@ -7,7 +7,7 @@ Lets the user turn an idea into a short spec and a set of checkable goals by cha
 ## Requirements
 
 ### Requirement: Spec conversation
-The system SHALL provide a chat with the agent in the Spec step, guided by `.factory/plan.md`. The Spec step SHALL be the only step with a chat. The conversation SHALL keep its context between messages and across app restarts.
+The system SHALL provide a chat with the agent in the Spec step, guided by `.factory/plan.md`. The conversation SHALL keep its context between messages and across app restarts.
 
 #### Scenario: Follow-up message
 - **WHEN** the user sends a second message that refers to the first
@@ -44,7 +44,11 @@ The system SHALL validate `goals.json`. It MUST contain at least one goal, and e
 - **THEN** the validation errors are sent to the agent as the next message
 
 ### Requirement: Writes limited to step files
-During the Spec step the agent is meant to write only inside `.factory/`. The system SHALL restrict this where the CLI allows it, and SHALL warn the user when a reply changed any other file.
+During the Spec step the agent is meant to write only inside `.factory/`. The agent SHALL be told so, and the system SHALL restrict its file tools where the CLI can combine that with the permission level. The system SHALL warn the user when a reply changed any other file.
+
+#### Scenario: Command in the chat
+- **WHEN** the agent runs a command in the Spec step, such as the project's tests
+- **THEN** the permission level of the project decides whether it is allowed, as in a build
 
 #### Scenario: Other file changed
 - **WHEN** an agent reply changes a file outside `.factory/`

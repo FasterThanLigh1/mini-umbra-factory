@@ -15,9 +15,11 @@ func openCodeArgs(config Config, req Request) []string {
 	if config.Model != "" {
 		args = append(args, "--model", config.Model)
 	}
-	if req.EditOnly != "" {
+	if req.limited() {
 		args = append(args, "--agent", limitedAgent)
-	} else if config.Permission == Automatic {
+	}
+	// This approves only what the rules of the agent do not deny.
+	if config.Permission == Automatic {
 		args = append(args, "--auto")
 	}
 	return append(args, "--", req.Prompt)
@@ -26,7 +28,8 @@ func openCodeArgs(config Config, req Request) []string {
 // limitedAgent is defined by openCodeLimits.
 const limitedAgent = "umbra-factory-limited"
 
-// openCodeLimits returns the environment variable that defines an agent for Request.EditOnly.
+// openCodeLimits returns the environment variable that defines an agent that edits only the folder, or
+// nothing when it is empty.
 // OpenCode does not document this variable, and only reads it with --standalone.
 func openCodeLimits(folder string) (string, error) {
 	type rule struct {
@@ -34,17 +37,19 @@ func openCodeLimits(folder string) (string, error) {
 		Resource string `json:"resource"`
 		Effect   string `json:"effect"`
 	}
+	// The last rule that matches wins.
+	rules := []rule{{"edit", "*", "deny"}}
+	description := "Edits nothing"
+	if folder != "" {
+		rules = append(rules, rule{"edit", folder + "/*", "allow"})
+		description = "Edits only " + folder
+	}
+	// A subagent would work with its own rules.
+	rules = append(rules, rule{"subagent", "*", "deny"})
 	config, err := json.Marshal(map[string]any{"agents": map[string]any{limitedAgent: map[string]any{
-		"description": "Edits only " + folder,
+		"description": description,
 		"mode":        "primary",
-		// The last rule that matches wins.
-		"permissions": []rule{
-			{"edit", "*", "deny"},
-			{"edit", folder + "/*", "allow"},
-			{"shell", "*", "deny"},
-			// A subagent would work with its own rules.
-			{"subagent", "*", "deny"},
-		},
+		"permissions": rules,
 	}}})
 	return "OPENCODE_CONFIG_CONTENT=" + string(config), err
 }

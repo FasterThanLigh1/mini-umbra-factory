@@ -6,8 +6,8 @@ import { attemptLabel } from "./build";
 
 export type Station = "Spec" | "Build" | "Test" | "Approval" | "Deploy";
 
-/** The tab of a project where the user can act on its state. */
-export type StepTab = "spec" | "build" | "deploy";
+/** A tab that belongs to a state of the project, where the user can act on it. */
+export type StepTab = "spec" | "build" | "deploy" | "chat";
 
 export interface Place {
   /** Not set when the project cannot be on the floor. */
@@ -25,7 +25,7 @@ const PLACES: Record<Exclude<State, State.$zero>, Place> = {
   [State.Reviewing]: { station: "Spec", status: "blocked", label: "Waiting for your approval", tab: "spec" },
   [State.Ready]: { station: "Build", status: "queued", label: "Approved, not built yet", tab: "build" },
   [State.Working]: { station: "Build", status: "running", label: "Agent working", tab: "build" },
-  [State.Checking]: { station: "Test", status: "running", label: "Checking goals", tab: "build" },
+  [State.Checking]: { station: "Build", status: "running", label: "Checking goals", tab: "build" },
   [State.BuildFailed]: { station: "Test", status: "failed", label: "Build failed", tab: "build" },
   [State.Passed]: { station: "Approval", status: "blocked", label: "Waiting for your approval", tab: "deploy" },
   [State.Deploying]: { station: "Deploy", status: "running", label: "Deploying", tab: "deploy" },
@@ -33,8 +33,14 @@ const PLACES: Record<Exclude<State, State.$zero>, Place> = {
   [State.Deployed]: { station: "Deploy", status: "done", label: "Finished, not verified", tab: "deploy" },
 };
 
+/** Where a project is now. A reply in the general chat shows at the station where the project already is. */
+export function placeOf(status: ProjectStatus): Place {
+  const step = stepOf(status);
+  return status.answering ? { ...step, status: "running", label: "Agent answering in the chat", tab: "chat" } : step;
+}
+
 /** The only place that maps the state of a project to a station, a status, words and a tab. */
-export function placeOf({ state, attempt, maxAttempts, end }: ProjectStatus): Place {
+export function stepOf({ state, attempt, maxAttempts, end }: ProjectStatus): Place {
   const place = PLACES[state === State.$zero ? State.Unreadable : state];
   switch (state) {
     case State.Working:
@@ -97,7 +103,7 @@ export function floorOf(statuses: ProjectStatus[]): Floor {
         label: name,
         variant,
         status,
-        agents: here.filter(({ status: { state } }) => WITH_AGENT.includes(state)).length,
+        agents: here.filter(({ status: { state, answering } }) => answering || WITH_AGENT.includes(state)).length,
         detail: status === "blocked" ? "Needs you" : undefined,
       };
     }),
@@ -156,5 +162,5 @@ export function attentionOf(statuses: ProjectStatus[]): Attention[] {
 
 /** How many things wait for the user, in all or in one tab. */
 export function waitingCount(statuses: ProjectStatus[], tab?: StepTab): number {
-  return attentionOf(statuses).filter(({ status }) => !tab || placeOf(status).tab === tab).length;
+  return attentionOf(statuses).filter(({ status }) => !tab || stepOf(status).tab === tab).length;
 }

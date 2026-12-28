@@ -176,10 +176,14 @@ func TestArguments(t *testing.T) {
 		{Claude, Config{Permission: Allowlist, AllowedTools: tools, Model: "opus"}, Request{Session: "s1"},
 			"-p|--output-format|stream-json|--verbose|--resume|s1|--model|opus|--allowedTools|Bash(npm test *)|Edit|--permission-mode|acceptEdits|--permission-prompts|none"},
 		{Claude, Config{Permission: Bypass}, Request{}, "-p|--output-format|stream-json|--verbose|--permission-mode|bypassPermissions"},
-		{Claude, Config{Permission: Bypass}, Request{EditOnly: ".factory"},
-			"-p|--output-format|stream-json|--verbose|--allowedTools|Edit(.factory/**)|--permission-mode|dontAsk|--permission-prompts|none"},
+		{Claude, Config{Permission: Automatic}, Request{EditOnly: ".factory"},
+			"-p|--output-format|stream-json|--verbose|--permission-mode|auto|--permission-prompts|none"},
+		{Claude, Config{Permission: Allowlist, AllowedTools: tools}, Request{ReadOnly: true},
+			"-p|--output-format|stream-json|--verbose|--disallowedTools|Edit|Write|NotebookEdit|--allowedTools|Bash(npm test *)|Edit|--permission-mode|acceptEdits|--permission-prompts|none"},
 		{OpenCode, Config{Permission: Automatic}, Request{Prompt: "-x"}, "run|--format|json|--standalone|--archived|--auto|--|-x"},
 		{OpenCode, Config{Permission: Automatic}, Request{Prompt: "hi", EditOnly: ".factory"},
+			"run|--format|json|--standalone|--archived|--agent|umbra-factory-limited|--auto|--|hi"},
+		{OpenCode, Config{Permission: Allowlist}, Request{Prompt: "hi", ReadOnly: true},
 			"run|--format|json|--standalone|--archived|--agent|umbra-factory-limited|--|hi"},
 		{OpenCode, Config{Permission: Allowlist, Model: "a/b"}, Request{Prompt: "hi", Session: "s1"},
 			"run|--format|json|--standalone|--archived|--session|s1|--model|a/b|--|hi"},
@@ -198,20 +202,25 @@ func TestArguments(t *testing.T) {
 	}
 }
 
-func TestOpenCodeEditOnly(t *testing.T) {
+func TestOpenCodeLimits(t *testing.T) {
 	config := Config{Path: fakePath(t, "env OPENCODE_CONFIG_CONTENT"), Permission: Automatic}
-	for folder, want := range map[string]string{
-		"": "",
-		".factory": `"permissions":[{"action":"edit","resource":"*","effect":"deny"},` +
-			`{"action":"edit","resource":".factory/*","effect":"allow"},{"action":"shell","resource":"*","effect":"deny"},{"action":"subagent","resource":"*","effect":"deny"}]`,
+	for _, test := range []struct {
+		req  Request
+		want string
+	}{
+		{Request{}, ""},
+		{Request{EditOnly: ".factory"}, `"permissions":[{"action":"edit","resource":"*","effect":"deny"},` +
+			`{"action":"edit","resource":".factory/*","effect":"allow"},{"action":"subagent","resource":"*","effect":"deny"}]`},
+		{Request{ReadOnly: true}, `"permissions":[{"action":"edit","resource":"*","effect":"deny"},` +
+			`{"action":"subagent","resource":"*","effect":"deny"}]`},
 	} {
 		var output string
 		// The run itself fails, as the variable is not a result.
-		_, _ = New(OpenCode, config).Run(context.Background(), Request{Prompt: "hi", EditOnly: folder}, func(e Event) {
+		_, _ = New(OpenCode, config).Run(context.Background(), test.req, func(e Event) {
 			output += e.Text
 		})
-		if !strings.Contains(output, want) || strings.Contains(output, "permissions") != (folder != "") {
-			t.Errorf("%q: got %s", folder, output)
+		if !strings.Contains(output, test.want) || strings.Contains(output, "permissions") != (test.want != "") {
+			t.Errorf("%+v: got %s", test.req, output)
 		}
 	}
 }

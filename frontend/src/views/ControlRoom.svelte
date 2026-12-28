@@ -4,7 +4,7 @@
   import FactoryFloor from "../kitbash/svelte/FactoryFloor.svelte";
   import Panel from "../kitbash/svelte/Panel.svelte";
   import type { ProjectStatus } from "../lib/api";
-  import { attentionOf, floorOf, placeOf } from "../lib/project-state";
+  import { attentionOf, floorOf, placeOf, stepOf } from "../lib/project-state";
   import RunningItem from "./RunningItem.svelte";
 
   interface Props {
@@ -57,7 +57,7 @@
         <div class="flex flex-col gap-3">
           {#each attention as item, i (item.status.project.id)}
             <AttentionCard
-              status={placeOf(item.status).status}
+              status={stepOf(item.status).status}
               title={item.title}
               detail={item.detail}
               primary={i === 0}

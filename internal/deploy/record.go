@@ -133,3 +133,23 @@ func (d *Deployer) Instructions(id, deploy string) (string, error) {
 	data, err := os.ReadFile(d.store.Path(name))
 	return string(data), err
 }
+
+// Report describes the latest deploy of a project for an agent.
+func (d *Deployer) Report(id string) (string, error) {
+	records, err := d.List(id)
+	if err != nil {
+		return "", err
+	}
+	if len(records) == 0 {
+		return "# Deploys\n\nNothing was deployed yet.", nil
+	}
+	latest := records[0]
+	text := fmt.Sprintf("# Latest deploy\n\n%s: %s, from build %s at commit %s. The app does not verify deploys.", latest.ID, latest.State, latest.Build, latest.Commit)
+	if latest.Reason != "" {
+		text += "\n\nReason: " + latest.Reason
+	}
+	if latest.Summary != "" {
+		text += "\n\nThe agent said:\n\n<output>\n" + latest.Summary + "\n</output>"
+	}
+	return text, nil
+}

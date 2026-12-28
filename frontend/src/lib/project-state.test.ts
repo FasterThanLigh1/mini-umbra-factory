@@ -7,6 +7,7 @@ const status = (state: State, fields: Partial<ProjectStatus> = {}, name = "game"
   project: { id: path, name, path, missing: state === State.Missing },
   state,
   active: false,
+  answering: false,
   attempt: 0,
   maxAttempts: 5,
   end: End.$zero,
@@ -14,14 +15,13 @@ const status = (state: State, fields: Partial<ProjectStatus> = {}, name = "game"
   ...fields,
 });
 
-// The table in section 10 of design.md.
 test.each([
   [status(State.Drafting), "Spec", "idle", "spec"],
   [status(State.Replying), "Spec", "running", "spec"],
   [status(State.Reviewing), "Spec", "blocked", "spec"],
   [status(State.Ready), "Build", "queued", "build"],
   [status(State.Working, { attempt: 1 }), "Build", "running", "build"],
-  [status(State.Checking, { attempt: 1 }), "Test", "running", "build"],
+  [status(State.Checking, { attempt: 1 }), "Build", "running", "build"],
   [status(State.BuildFailed, { end: End.Failed }), "Test", "failed", "build"],
   [status(State.BuildFailed, { end: End.Stopped }), "Test", "failed", "build"],
   [status(State.BuildFailed, { end: End.Interrupted }), "Test", "failed", "build"],
@@ -38,7 +38,15 @@ test.each([
 test("says how something ended", () => {
   expect(placeText(status(State.BuildFailed, { end: End.Interrupted }))).toBe("Test · Build interrupted");
   expect(placeText(status(State.DeployFailed, { end: End.Stopped }))).toBe("Deploy · Deploy stopped");
-  expect(placeText(status(State.Checking))).toBe("Test · Before the first attempt: checking goals");
+  expect(placeText(status(State.Checking))).toBe("Build · Before the first attempt: checking goals");
+});
+
+test("shows an answer where the project is, and keeps what waits at its own tab", () => {
+  const answering = status(State.Passed, { active: true, answering: true });
+  expect(placeOf(answering)).toMatchObject({ station: "Approval", status: "running", tab: "chat" });
+  expect(waitingCount([answering], "deploy")).toBe(1);
+  expect(waitingCount([answering], "chat")).toBe(0);
+  expect(floorOf([answering]).stations[3]).toMatchObject({ label: "Approval", status: "running", agents: 1 });
 });
 
 test("keeps projects that are not available off the floor", () => {

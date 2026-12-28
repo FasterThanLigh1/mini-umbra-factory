@@ -302,3 +302,46 @@ func TestBeginRefuses(t *testing.T) {
 	refused("no folder", "hi", "missing")
 	f.assertKinds()
 }
+
+func TestQuestions(t *testing.T) {
+	f := newFixture(t)
+	f.send("a robot game")
+	facts := "one test failed"
+	f.chats = NewQuestions(f.store, f.projects, f.chats.choose, f.chats.newRunner, func(id string) (string, error) {
+		if id != f.id {
+			t.Errorf("asked for project %q", id)
+		}
+		return facts, nil
+	})
+	f.assertKinds()
+
+	first := f.send("how did the tests go?")
+	if first.Session != "" || !first.ReadOnly || first.EditOnly != "" {
+		t.Errorf("got %+v", first)
+	}
+	for _, part := range []string{facts, "how did the tests go?", "Do not change"} {
+		if !strings.Contains(first.Prompt, part) {
+			t.Errorf("the prompt lacks %q", part)
+		}
+	}
+	if next := f.send("why?"); next.Session != "s1" || next.Prompt != "why?" {
+		t.Errorf("follow-up: got session %q, prompt %q", next.Session, next.Prompt)
+	}
+	facts = "all tests pass"
+	if next := f.send("and now?"); next.Session != "s1" || !strings.Contains(next.Prompt, facts) || !strings.Contains(next.Prompt, "and now?") {
+		t.Errorf("after a build: got session %q, prompt %q", next.Session, next.Prompt)
+	}
+	if next := f.send("sure?"); next.Prompt != "sure?" {
+		t.Errorf("got prompt %q", next.Prompt)
+	}
+
+	f.agent = func(context.Context, agent.Request, func(agent.Event)) (agent.Result, error) {
+		f.write("main.go", "package main")
+		return agent.Result{Session: "s1"}, nil
+	}
+	f.send("look again")
+	entries := f.transcript()
+	if last := entries[len(entries)-1]; last.Kind != OtherFiles || !slices.Equal(last.Files, []string{"main.go"}) {
+		t.Errorf("got %+v", last)
+	}
+}
