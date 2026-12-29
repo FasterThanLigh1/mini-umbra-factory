@@ -130,7 +130,7 @@
       onStop={stop}
       onStartOver={startOver}
     />
-    <section class="min-h-0 min-w-0 overflow-y-auto p-1" aria-label="Spec and goals">
+    <section class="flex min-h-0 min-w-0 flex-col" aria-label="Spec and goals">
       {#if review}
         {const seen = $derived(review)}
         <SpecReview

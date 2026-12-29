@@ -43,7 +43,7 @@
   <Tab {id}>{label}<WaitingBadge count={waitingCount([status], id)} /></Tab>
 {/snippet}
 
-<div class="flex min-h-0 flex-col gap-3 p-5">
+<div class="flex min-h-0 min-w-0 flex-col gap-3 p-5">
   <header class="flex items-start gap-3">
     <div class="min-w-0 flex-1">
       <h2 class="truncate text-lg font-semibold">{project.name}</h2>
