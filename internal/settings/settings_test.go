@@ -41,7 +41,7 @@ func TestDefaults(t *testing.T) {
 	if err != nil {
 		t.Fatal(err)
 	}
-	if p != (Project{MaxAttempts: 5, TimeoutMinutes: 30}) {
+	if p != (Project{MaxAttempts: 5, TimeoutMinutes: 30, MainBranch: "main"}) {
 		t.Errorf("got %+v", p)
 	}
 }
@@ -80,17 +80,20 @@ func TestSaveAndValidate(t *testing.T) {
 
 func TestProjectLimits(t *testing.T) {
 	m, _ := newManager(t)
-	good := Project{CLI: agent.OpenCode, MaxAttempts: 3, TimeoutMinutes: 10}
+	good := Project{CLI: agent.OpenCode, MaxAttempts: 3, TimeoutMinutes: 10, MainBranch: "trunk", PushBranch: "f/1"}
 	if err := m.SaveProject("p1", good); err != nil {
 		t.Fatal(err)
 	}
 	for _, bad := range []Project{
-		{MaxAttempts: 0, TimeoutMinutes: 10},
-		{MaxAttempts: -1, TimeoutMinutes: 10},
-		{MaxAttempts: 101, TimeoutMinutes: 10},
-		{MaxAttempts: 3, TimeoutMinutes: 0},
-		{MaxAttempts: 3, TimeoutMinutes: 1441},
-		{CLI: "other", MaxAttempts: 3, TimeoutMinutes: 10},
+		{MaxAttempts: 0, TimeoutMinutes: 10, MainBranch: "main"},
+		{MaxAttempts: -1, TimeoutMinutes: 10, MainBranch: "main"},
+		{MaxAttempts: 101, TimeoutMinutes: 10, MainBranch: "main"},
+		{MaxAttempts: 3, TimeoutMinutes: 0, MainBranch: "main"},
+		{MaxAttempts: 3, TimeoutMinutes: 1441, MainBranch: "main"},
+		{CLI: "other", MaxAttempts: 3, TimeoutMinutes: 10, MainBranch: "main"},
+		{MaxAttempts: 3, TimeoutMinutes: 10},
+		{MaxAttempts: 3, TimeoutMinutes: 10, MainBranch: "two words"},
+		{MaxAttempts: 3, TimeoutMinutes: 10, MainBranch: "main", PushBranch: "--force"},
 	} {
 		if err := m.SaveProject("p1", bad); err == nil {
 			t.Errorf("%+v was saved", bad)
@@ -101,6 +104,17 @@ func TestProjectLimits(t *testing.T) {
 	}
 	if got, err := m.LoadProject("p2"); err != nil || got.MaxAttempts != 5 {
 		t.Errorf("another project got %+v, %v", got, err)
+	}
+}
+
+func TestProjectFileWithoutBranches(t *testing.T) {
+	m, s := newManager(t)
+	if err := s.WriteFile("projects/p1/settings.json", []byte(`{"cli":"","maxAttempts":3,"timeoutMinutes":10}`)); err != nil {
+		t.Fatal(err)
+	}
+	want := Project{MaxAttempts: 3, TimeoutMinutes: 10, MainBranch: "main"}
+	if got, err := m.LoadProject("p1"); err != nil || got != want {
+		t.Errorf("got %+v, %v, want %+v", got, err, want)
 	}
 }
 
@@ -158,7 +172,7 @@ func TestChoose(t *testing.T) {
 	if _, err := m.Choose(context.Background(), "p1"); err == nil || !strings.Contains(err.Error(), "Settings") {
 		t.Errorf("no path: got %v, want a message that names Settings", err)
 	}
-	if err := m.SaveProject("p1", Project{CLI: agent.OpenCode, MaxAttempts: 2, TimeoutMinutes: 7}); err != nil {
+	if err := m.SaveProject("p1", Project{CLI: agent.OpenCode, MaxAttempts: 2, TimeoutMinutes: 7, MainBranch: "main"}); err != nil {
 		t.Fatal(err)
 	}
 	got, err := m.Choose(context.Background(), "p1")

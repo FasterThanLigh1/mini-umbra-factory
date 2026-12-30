@@ -152,6 +152,15 @@ func TestStates(t *testing.T) {
 			f.build(build.Record{Contract: f.approve(), State: build.Running, Phase: build.Working})
 			f.run(factory.Question)
 		}, Status{State: BuildFailed, End: Interrupted, Active: true, Answering: true}},
+		"push": {func(f *fixture) {
+			f.build(build.Record{Contract: f.approve(), State: build.Passed})
+			f.run(factory.Publish)
+		}, Status{State: Passed, Active: true, Pushing: true}},
+		"push after a deploy that did not end well": {func(f *fixture) {
+			f.build(build.Record{Contract: f.approve(), State: build.Passed})
+			f.deploy(deploy.Record{Build: buildID, State: deploy.Running})
+			f.run(factory.Publish)
+		}, Status{State: DeployFailed, End: Interrupted, Active: true, Pushing: true}},
 		"waiting for spec approval": {func(f *fixture) { f.draft() }, Status{State: Reviewing}},
 		"approved":                  {func(f *fixture) { f.approve() }, Status{State: Ready}},
 		"agent working": {func(f *fixture) {

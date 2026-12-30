@@ -40,6 +40,8 @@
   /** The control room is on screen when no project is open. */
   let opened = $state<{ id: string; tab: StepTab }>();
   let dialog = $state<OpenDialog>();
+  /** Counts saves of project settings, so that what depends on them loads again. */
+  let settingsSaves = $state(0);
   let adding = $state(false);
   let error = $state("");
   let warnings = $state<string[]>([]);
@@ -165,6 +167,7 @@
           <ProjectView
             status={selected}
             start={opened.tab}
+            {settingsSaves}
             onSettings={() => (dialog = { kind: "project-settings", project })}
             onRemove={() => (dialog = { kind: "remove", project })}
             onRefresh={refresh}
@@ -210,7 +213,11 @@
 {:else if dialog?.kind === "settings"}
   <SettingsDialog onClose={() => (dialog = undefined)} />
 {:else if dialog?.kind === "project-settings"}
-  <ProjectSettingsDialog project={dialog.project} onClose={() => (dialog = undefined)} />
+  <ProjectSettingsDialog
+    project={dialog.project}
+    onClose={() => (dialog = undefined)}
+    onSaved={() => (settingsSaves += 1)}
+  />
 {:else if dialog?.kind === "remove"}
   {const { project } = $derived(dialog)}
   <ConfirmDialog

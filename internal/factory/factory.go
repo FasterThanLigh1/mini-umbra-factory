@@ -29,6 +29,8 @@ const (
 	Question Kind = "question"
 	Build    Kind = "build"
 	Deploy   Kind = "deploy"
+	// Publish sends the work of a passed build to the remote repository.
+	Publish Kind = "push"
 )
 
 type Operation struct {

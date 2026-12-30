@@ -12,8 +12,9 @@
   interface Props {
     project: Project;
     onClose: () => void;
+    onSaved: () => void;
   }
-  let { project, onClose }: Props = $props();
+  let { project, onClose, onSaved }: Props = $props();
 
   const formId = $props.id();
   let settings = $state<ProjectSettings>();
@@ -35,12 +36,15 @@
     error = "";
     try {
       // An empty number field is null, which Go would read as "not given".
-      const { cli, maxAttempts, timeoutMinutes } = settings;
+      const { cli, maxAttempts, timeoutMinutes, mainBranch, pushBranch } = settings;
       await SaveProjectSettings(project.id, {
         cli,
         maxAttempts: maxAttempts ?? 0,
         timeoutMinutes: timeoutMinutes ?? 0,
+        mainBranch: mainBranch.trim(),
+        pushBranch: pushBranch.trim(),
       });
+      onSaved();
       onClose();
     } catch (e) {
       error = messageOf(e);
@@ -65,6 +69,15 @@
       </Field>
       <Field label="Time limit in minutes" hint="For each run of the agent.">
         <Input type="number" min="1" max="1440" step="1" bind:value={settings.timeoutMinutes} />
+      </Field>
+      <Field label="Main branch" hint="Where finished work ends up on the remote.">
+        <Input autocapitalize="off" autocomplete="off" spellcheck="false" bind:value={settings.mainBranch} />
+      </Field>
+      <Field
+        label="Push branch"
+        hint="Where the Git step pushes to. The same as the main branch pushes straight to it. Any other name opens a pull request into the main branch."
+      >
+        <Input autocapitalize="off" autocomplete="off" spellcheck="false" bind:value={settings.pushBranch} />
       </Field>
     {/if}
     {#if error}

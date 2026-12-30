@@ -52,6 +52,8 @@ type Status struct {
 	// Answering tells that the agent works on a reply in the general chat. State is where the project
 	// is apart from that.
 	Answering bool `json:"answering"`
+	// Pushing tells that the work is being pushed, in the same way.
+	Pushing bool `json:"pushing"`
 	// Attempt is 0 for the checks before the first attempt. It is set for Working and Checking only.
 	Attempt     int `json:"attempt"`
 	MaxAttempts int `json:"maxAttempts"`
@@ -100,6 +102,7 @@ func (o *Overview) List() ([]Status, error) {
 		status.Project = p
 		status.Active = active[p.ID] != ""
 		status.Answering = active[p.ID] == factory.Question
+		status.Pushing = active[p.ID] == factory.Publish
 		list = append(list, status)
 	}
 	return list, nil
@@ -114,7 +117,10 @@ func (o *Overview) read(p project.Project, operation factory.Kind) (Status, erro
 	}
 	// A record can say that it runs although nothing does, when its end could not be saved.
 	runs := func() bool {
-		return operation != factory.Question && (operation != "" || o.operations.IsActive(p.ID))
+		if operation == factory.Question || operation == factory.Publish {
+			return false
+		}
+		return operation != "" || o.operations.IsActive(p.ID)
 	}
 
 	var latest build.Record

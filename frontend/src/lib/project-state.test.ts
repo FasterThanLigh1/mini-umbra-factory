@@ -8,6 +8,7 @@ const status = (state: State, fields: Partial<ProjectStatus> = {}, name = "game"
   state,
   active: false,
   answering: false,
+  pushing: false,
   attempt: 0,
   maxAttempts: 5,
   end: End.$zero,
@@ -47,6 +48,13 @@ test("shows an answer where the project is, and keeps what waits at its own tab"
   expect(waitingCount([answering], "deploy")).toBe(1);
   expect(waitingCount([answering], "chat")).toBe(0);
   expect(floorOf([answering]).stations[2]).toMatchObject({ label: "Approval", status: "running", agents: 1 });
+});
+
+test("shows a push where the project is, without an agent", () => {
+  const pushing = status(State.Deployed, { active: true, pushing: true });
+  expect(placeOf(pushing)).toMatchObject({ station: "Deploy", status: "running", tab: "git" });
+  expect(placeText(pushing)).toBe("Deploy · Pushing to the remote");
+  expect(floorOf([pushing]).stations[3]).toMatchObject({ label: "Deploy", status: "running", agents: 0 });
 });
 
 test("keeps projects that are not available off the floor", () => {

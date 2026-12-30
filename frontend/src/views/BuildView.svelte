@@ -23,7 +23,12 @@
   import { watchProject } from "../lib/watch";
   import BuildDetails from "./BuildDetails.svelte";
 
-  let { projectId, onOpenSpec }: { projectId: string; onOpenSpec: () => void } = $props();
+  interface Props {
+    projectId: string;
+    onOpenSpec: () => void;
+    onOpenGit: () => void;
+  }
+  let { projectId, onOpenSpec, onOpenGit }: Props = $props();
 
   let loaded = $state(false);
   let builds = $state.raw<BuildRecord[]>([]);
@@ -161,7 +166,12 @@
       </Field>
     {/if}
     {#key shown.id}
-      <BuildDetails {projectId} build={shown} log={log.build === shown.id ? log.entries : []} />
+      <BuildDetails
+        {projectId}
+        build={shown}
+        log={log.build === shown.id ? log.entries : []}
+        onOpenGit={shown === builds[0] ? onOpenGit : undefined}
+      />
     {/key}
   {:else if loaded && !loadError}
     <p class="text-sm text-ink-3">No builds yet.</p>

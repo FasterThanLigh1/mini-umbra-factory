@@ -12,6 +12,7 @@
   import BuildView from "./BuildView.svelte";
   import DeployView from "./DeployView.svelte";
   import FileEditor from "./FileEditor.svelte";
+  import GitView from "./GitView.svelte";
   import QuestionView from "./QuestionView.svelte";
   import SpecView from "./SpecView.svelte";
   import WaitingBadge from "./WaitingBadge.svelte";
@@ -20,11 +21,12 @@
     status: ProjectStatus;
     /** The tab that is open at first. */
     start: StepTab;
+    settingsSaves: number;
     onSettings: () => void;
     onRemove: () => void;
     onRefresh: () => void;
   }
-  let { status, start, onSettings, onRemove, onRefresh }: Props = $props();
+  let { status, start, settingsSaves, onSettings, onRemove, onRefresh }: Props = $props();
 
   const project = $derived(status.project);
 
@@ -71,7 +73,7 @@
           </Tab>
           {#if name === "plan.md"}{@render step("spec", "Spec")}{/if}
           {#if name === "build.md"}{@render step("build", "Build")}{/if}
-          {#if name === "deploy.md"}{@render step("deploy", "Deploy")}{/if}
+          {#if name === "deploy.md"}{@render step("deploy", "Deploy")}{@render step("git", "Git")}{/if}
         {/each}
         <Tab id="chat">Chat</Tab>
       </TabList>
@@ -84,10 +86,15 @@
         <SpecView projectId={project.id} onOpenBuild={() => (tab = "build")} onChanged={onRefresh} />
       </TabPanel>
       <TabPanel id="build" class="min-h-0 flex-1 overflow-y-auto">
-        <BuildView projectId={project.id} onOpenSpec={() => (tab = "spec")} />
+        <BuildView projectId={project.id} onOpenSpec={() => (tab = "spec")} onOpenGit={() => (tab = "git")} />
       </TabPanel>
       <TabPanel id="deploy" class="min-h-0 flex-1 overflow-y-auto">
         <DeployView {project} onOpenBuild={() => (tab = "build")} onEdit={() => (tab = "deploy.md")} />
+      </TabPanel>
+      <TabPanel id="git" class="min-h-0 flex-1 overflow-y-auto">
+        {#key settingsSaves}
+          <GitView projectId={project.id} onOpenBuild={() => (tab = "build")} {onSettings} />
+        {/key}
       </TabPanel>
       <TabPanel id="chat" class="flex min-h-0 flex-1 flex-col">
         <QuestionView projectId={project.id} />

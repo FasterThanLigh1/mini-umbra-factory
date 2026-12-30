@@ -65,6 +65,7 @@ function statusOf(project: Project): ProjectStatus {
     state: project.missing ? State.Missing : State.Drafting,
     active: false,
     answering: false,
+    pushing: false,
     attempt: 0,
     maxAttempts: 5,
     end: "" as ProjectStatus["end"],
@@ -132,7 +133,7 @@ beforeEach(() => {
     throw new Error("no such file");
   });
   mocked.LoadProjectSettings.mockImplementation(
-    async () => ({ cli: "", maxAttempts: 5, timeoutMinutes: 30 }) as ProjectSettings,
+    async () => ({ cli: "", maxAttempts: 5, timeoutMinutes: 30, mainBranch: "main", pushBranch: "" }) as ProjectSettings,
   );
   mocked.SaveProjectSettings.mockResolvedValue(undefined);
 });
@@ -409,11 +410,14 @@ test("saves the settings of a project", async () => {
   await click("Project settings…");
   await choose("Agent", "opencode");
   await type(control<HTMLInputElement>("Maximum attempts"), "8");
+  await type(control<HTMLInputElement>("Push branch"), " f/1 ");
   await submit();
   expect(mocked.SaveProjectSettings).toHaveBeenCalledWith("game", {
     cli: "opencode",
     maxAttempts: 8,
     timeoutMinutes: 30,
+    mainBranch: "main",
+    pushBranch: "f/1",
   });
 });
 

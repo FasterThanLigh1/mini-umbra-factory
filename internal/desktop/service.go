@@ -13,6 +13,7 @@ import (
 	"umbra-factory/internal/goals"
 	"umbra-factory/internal/overview"
 	"umbra-factory/internal/project"
+	"umbra-factory/internal/publish"
 	"umbra-factory/internal/settings"
 	"umbra-factory/internal/spec"
 )
@@ -33,6 +34,7 @@ type Core struct {
 	Approvals  *goals.Approvals
 	Builds     *build.Builder
 	Deploys    *deploy.Deployer
+	Publishes  *publish.Publisher
 	Operations *factory.Factory
 	Overview   *overview.Overview
 }
@@ -260,4 +262,21 @@ func (s *Service) DeployLog(id, deployID string, skip int) ([]deploy.LogEntry, e
 // DeployInstructions returns the text that was approved for a deploy.
 func (s *Service) DeployInstructions(id, deployID string) (string, error) {
 	return s.Deploys.Instructions(id, deployID)
+}
+
+func (s *Service) PreviewPublish(ctx context.Context, id string) (publish.Plan, error) {
+	return s.Publishes.Preview(ctx, id)
+}
+
+// StartPublish takes the plan that was on screen, and returns once the push starts, or with the reason
+// why nothing was pushed.
+func (s *Service) StartPublish(id string, shown publish.Plan) error {
+	return s.start(id, factory.Publish, func(ctx context.Context) (runner, error) {
+		return s.Publishes.Begin(ctx, id, shown)
+	})
+}
+
+// LastPublish returns the result of the last push, or null when there was none.
+func (s *Service) LastPublish(id string) (*publish.Result, error) {
+	return s.Publishes.Last(id)
 }

@@ -1,6 +1,7 @@
 <script lang="ts">
   import { State } from "../../bindings/umbra-factory/internal/build/models";
   import { formatDuration } from "../kitbash/core/format";
+  import Button from "../kitbash/svelte/Button.svelte";
   import Callout from "../kitbash/svelte/Callout.svelte";
   import CodeBlock from "../kitbash/svelte/CodeBlock.svelte";
   import Disclosure from "../kitbash/svelte/Disclosure.svelte";
@@ -15,8 +16,10 @@
     projectId: string;
     build: BuildRecord;
     log: LogEntry[];
+    /** Only for the latest build, as no other one can be pushed. */
+    onOpenGit?: () => void;
   }
-  let { projectId, build, log }: Props = $props();
+  let { projectId, build, log, onOpenGit }: Props = $props();
 
   const look = $derived(buildLook(build));
   const running = $derived(build.state === State.Running);
@@ -53,9 +56,10 @@
       live={false}
       status="done"
       title="Every goal passes"
-      detail="{build.reason ? `${build.reason}. ` : ''}Nothing was pushed or merged. To take over the work, merge the branch:"
+      detail="{build.reason ? `${build.reason}. ` : ''}The build pushed and merged nothing. {onOpenGit ? 'Push the work in the Git tab, or merge the branch yourself:' : 'To take over the work, merge the branch:'}"
     >
       <CodeBlock code={merge} label="Merge command" copy />
+      {#if onOpenGit}<Button size="sm" onclick={onOpenGit}>Open the Git tab</Button>{/if}
     </Callout>
   {:else if build.state === State.Stopped}
     <Callout

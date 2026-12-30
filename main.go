@@ -17,6 +17,7 @@ import (
 	"umbra-factory/internal/goals"
 	"umbra-factory/internal/overview"
 	"umbra-factory/internal/project"
+	"umbra-factory/internal/publish"
 	"umbra-factory/internal/settings"
 	"umbra-factory/internal/spec"
 	"umbra-factory/internal/store"
@@ -75,6 +76,7 @@ func main() {
 		Approvals:  approvals,
 		Builds:     builds,
 		Deploys:    deploys,
+		Publishes:  publish.New(appData, projects, approvals, builds, config),
 		Operations: operations,
 		Overview:   overview.New(projects, approvals, builds, deploys, operations),
 	}, quit, warnings)))

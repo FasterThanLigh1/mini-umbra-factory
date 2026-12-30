@@ -20,6 +20,7 @@ export type {
 export type { Operation } from "../../bindings/umbra-factory/internal/factory/models";
 export type { Goal, Review } from "../../bindings/umbra-factory/internal/goals/models";
 export type { Status as ProjectStatus } from "../../bindings/umbra-factory/internal/overview/models";
+export type { Plan as PublishPlan, Result as PublishResult } from "../../bindings/umbra-factory/internal/publish/models";
 export type { Entry as ChatEntry } from "../../bindings/umbra-factory/internal/spec/models";
 export type { FactoryEvent };
 

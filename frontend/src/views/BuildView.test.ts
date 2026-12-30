@@ -30,6 +30,7 @@ let review: Review;
 let emit: (event: Partial<FactoryEvent>) => void;
 const off = vi.fn();
 const openSpec = vi.fn();
+const openGit = vi.fn();
 
 const goals = [
   { id: "compiles", title: "It compiles", check: "go build ./..." },
@@ -138,7 +139,7 @@ const hides = (text: string) =>
   });
 
 function start() {
-  view = mount(BuildView, { target: document.body, props: { projectId: "game", onOpenSpec: openSpec } });
+  view = mount(BuildView, { target: document.body, props: { projectId: "game", onOpenSpec: openSpec, onOpenGit: openGit } });
 }
 
 function button(text: string): HTMLButtonElement | undefined {
@@ -234,8 +235,10 @@ test("says why a build cannot start", async () => {
 test("shows the branch to merge after a pass", async () => {
   builds = [build("passed", { reason: "Every goal already passed, so the agent did not run" })];
   start();
-  await shows("the agent did not run. Nothing was pushed or merged.");
+  await shows("the agent did not run. The build pushed and merged nothing.");
   expect(document.body.textContent).toContain("git switch main\ngit merge factory/20261227-100000");
+  press("Open the Git tab");
+  expect(openGit).toHaveBeenCalled();
 });
 
 test("lists the failed goals with their last output", async () => {

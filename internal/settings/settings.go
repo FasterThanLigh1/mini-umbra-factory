@@ -10,10 +10,12 @@ import (
 	"sync"
 
 	"umbra-factory/internal/agent"
+	"umbra-factory/internal/git"
 	"umbra-factory/internal/store"
 )
 
 const (
+	defaultBranch   = "main"
 	defaultAttempts = 5
 	maxAttempts     = 100
 	defaultMinutes  = 30
@@ -49,6 +51,10 @@ type Project struct {
 	CLI            agent.CLI `json:"cli"`
 	MaxAttempts    int       `json:"maxAttempts"`
 	TimeoutMinutes int       `json:"timeoutMinutes"`
+	// MainBranch is where finished work ends up on the remote.
+	MainBranch string `json:"mainBranch"`
+	// PushBranch gets the work of a passed build. Nothing can be pushed while it is empty.
+	PushBranch string `json:"pushBranch"`
 }
 
 func (p Project) validate() error {
@@ -61,7 +67,16 @@ func (p Project) validate() error {
 	if p.TimeoutMinutes < 1 || p.TimeoutMinutes > maxMinutes {
 		return fmt.Errorf("the time limit must be between 1 and %d minutes", maxMinutes)
 	}
-	return nil
+	if p.MainBranch == "" {
+		return errors.New("the main branch must have a name")
+	}
+	if err := git.CheckBranchName(context.Background(), p.MainBranch); err != nil {
+		return err
+	}
+	if p.PushBranch == "" {
+		return nil
+	}
+	return git.CheckBranchName(context.Background(), p.PushBranch)
 }
 
 func known(cli agent.CLI) bool {
@@ -138,7 +153,7 @@ func (m *Manager) Detect() (Settings, error) {
 func (m *Manager) LoadProject(id string) (Project, error) {
 	m.mu.Lock()
 	defer m.mu.Unlock()
-	p := Project{MaxAttempts: defaultAttempts, TimeoutMinutes: defaultMinutes}
+	p := Project{MaxAttempts: defaultAttempts, TimeoutMinutes: defaultMinutes, MainBranch: defaultBranch}
 	if err := m.store.ReadJSON(projectFile(id), &p); err != nil && !errors.Is(err, fs.ErrNotExist) {
 		return Project{}, err
 	}

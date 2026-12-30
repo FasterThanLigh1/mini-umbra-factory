@@ -8,7 +8,7 @@ It is made for small and medium hobby projects of one person. The specs are in `
 
 ## Install
 
-You need macOS 13 or newer, Git, and [Claude Code](https://code.claude.com/docs) or [OpenCode](https://opencode.ai) installed and logged in.
+You need macOS 13 or newer, Git, and [Claude Code](https://code.claude.com/docs) or [OpenCode](https://opencode.ai) installed and logged in. To open pull requests from the app, you also need the [GitHub CLI](https://cli.github.com), logged in with `gh auth login`.
 
 1. Download the `.dmg` from the [release page](https://github.com/FasterThanLigh1/mini-umbra-factory/releases/latest). It runs on Apple silicon and Intel.
 2. Open it and drag the app to Applications.
@@ -26,9 +26,11 @@ flowchart TD
     test -- "a goal fails" --> build
     test -- "all goals pass" --> ok2{"You approve?"}
     ok2 -- "yes" --> deploy["Deploy: runs once"]
+    test -- "all goals pass" --> ok3{"You push?"}
+    ok3 -- "yes" --> git["Git: main branch or pull request"]
 ```
 
-You decide at two points: what gets built, and what gets deployed. The agent does the work in between.
+You decide at three points: what gets built, what gets deployed, and what gets pushed. The agent does the work in between.
 
 ### 1. Add a project
 
@@ -57,19 +59,28 @@ Commit or ignore any open changes, then press **Start build** in the **Build** t
 2. The app runs every check itself. It never relies on the agent saying that it is done.
 3. The app commits the changes. If a goal still fails, the agent gets the output and tries again.
 
-The build ends when all goals pass or the attempts run out (5 by default, 30 minutes per agent run). You can press **Stop** at any time. Nothing is pushed or merged.
+The build ends when all goals pass or the attempts run out (5 by default, 30 minutes per agent run). You can press **Stop** at any time. A build pushes and merges nothing.
 
 ### 4. Deploy
 
 Write your deploy steps in `deploy.md` first: the default publishes nothing. The **Deploy** tab then shows the exact instructions, branch and commit. Press **Approve and deploy** to run them once, on the commit that passed. The app does not verify the result, so check it yourself.
 
-### 5. Ask questions
+### 5. Push the result
+
+Set the branches in **Project settings…** first. The **Git** tab then shows the commit that passed, the remote and the target, and pushes when you press the button. You do not have to deploy before.
+
+| Main branch | Push branch | What happens |
+|---|---|---|
+| `main` | `main` | The commit is pushed straight to `main` |
+| `main` | `f/1` | The commit is pushed to `f/1`, and a pull request into `main` is opened. The tab shows its link |
+
+The app never forces a push and never merges a pull request: you do that on GitHub. If the remote branch has commits that the build does not contain, the push is refused. Bring them into your project and build again, or use another push branch.
+
+A push changes nothing in your folder, and a new build starts from the branch that is checked out, which after a build is the last factory branch. After you merged a pull request, check out and pull the main branch before the next build. Without a remote, merge the factory branch yourself.
+
+### 6. Ask questions
 
 The **Chat** tab answers questions about the project at any point between runs: which tests pass, how one failed, what an attempt changed. The agent gets the results of the builds, the output of the checks and the last deploy. It can run commands, such as the tests, but is told not to change anything. Changes belong in a build, or in the spec.
-
-### 6. Keep the result
-
-Merge the factory branch yourself when you are happy with it. A new build starts from the branch that is checked out, which after a build is the last factory branch.
 
 ### Control room
 
@@ -80,13 +91,14 @@ The control room shows where every project is, what is running and what waits fo
 - The app finds `claude` and `opencode` through your login shell and stores their full paths. Both CLIs use their own login; the app never asks for a key. Log in from a terminal first.
 - **Model**: leave it empty to use the default of the CLI. Set one for OpenCode if its default model is not installed.
 - **Permissions**: *Automatic* is the default. *Allowlist* lets the agent edit files and use the tools that you list. *Bypass* (Claude Code only) lets it run any command on your Mac.
-- The CLI, the attempts and the time limit can be set per project.
+- The CLI, the attempts, the time limit, the main branch and the push branch can be set per project.
+- Pushes use the login that Git and the GitHub CLI already have. The app never asks for one.
 
 Your own Claude Code hooks, plugins and MCP servers also run inside factory agents.
 
 ## Where data is stored
 
-`~/Library/Application Support/umbra-factory/` holds the settings, the project list, the approved specs and goals, the chats, and the records of builds and deploys. Removing a project from the list leaves its folder and its history alone.
+`~/Library/Application Support/umbra-factory/` holds the settings, the project list, the approved specs and goals, the chats, the records of builds and deploys, and the result of the last push. Removing a project from the list leaves its folder and its history alone.
 
 ## Build from source
 
@@ -147,6 +159,8 @@ npx shadcn@4.24.1 add @kitbash/svelte --overwrite
 - The agent can weaken what a check depends on, for example a test file. Review the commits before you merge.
 - During a build, `git push` to the configured remotes is blocked, but a push to a full URL or with another tool is not. A deploy may push.
 - Both chats run commands with the permission level of the project, and a command can write anywhere. In the spec chat, Claude Code is only told to stay in `.factory/`; the file tools of OpenCode are kept there through an undocumented setting of its CLI. In the general chat, neither CLI has its file tools. The app warns when a reply changed files that it should not, but Git does not show it ignored files.
+- The Git tab pushes to the remote named `origin` only, and opens pull requests on GitHub only.
+- Only the commit that passed is pushed. Commits that a deploy made after it are not included.
 - Do not edit a project while it builds: your changes would end up in the commit of the attempt.
 - These commits skip your Git hooks and commit signing.
 - Stop ends the processes that the agent started. A program supplied by macOS that detaches itself at the right moment can escape.

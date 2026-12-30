@@ -7,7 +7,7 @@ import { attemptLabel } from "./build";
 export type Station = "Spec" | "Build" | "Approval" | "Deploy";
 
 /** A tab that belongs to a state of the project, where the user can act on it. */
-export type StepTab = "spec" | "build" | "deploy" | "chat";
+export type StepTab = "spec" | "build" | "deploy" | "git" | "chat";
 
 export interface Place {
   /** Not set when the project cannot be on the floor. */
@@ -33,10 +33,12 @@ const PLACES: Record<Exclude<State, State.$zero>, Place> = {
   [State.Deployed]: { station: "Deploy", status: "done", label: "Finished, not verified", tab: "deploy" },
 };
 
-/** Where a project is now. A reply in the general chat shows at the station where the project already is. */
+/** Where a project is now. A reply in the general chat or a push shows at the station where the project already is. */
 export function placeOf(status: ProjectStatus): Place {
   const step = stepOf(status);
-  return status.answering ? { ...step, status: "running", label: "Agent answering in the chat", tab: "chat" } : step;
+  if (status.answering) return { ...step, status: "running", label: "Agent answering in the chat", tab: "chat" };
+  if (status.pushing) return { ...step, status: "running", label: "Pushing to the remote", tab: "git" };
+  return step;
 }
 
 /** The only place that maps the state of a project to a station, a status, words and a tab. */
