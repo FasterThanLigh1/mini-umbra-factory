@@ -34,7 +34,7 @@ You decide at three points: what gets built, what gets deployed, and what gets p
 
 ### 1. Add a project
 
-Press **New…** to create a folder, or **Add folder…** for one that you already have. Every project is a Git repository. The app adds a `.factory/` folder to it, which Git ignores locally, with one Markdown file of instructions per step: `plan.md`, `build.md` and `deploy.md`. You can edit them in the app, or keep the defaults for the first two.
+Press **New…** to create a folder, or **Add folder…** for one that you already have. Every project is a Git repository. The app adds a `.factory/` folder to it, which Git ignores locally, with one Markdown file of instructions per step: `plan.md`, `build.md` and `deploy.md`. You can edit them in the app, each in the tab of its step, or keep the defaults for the first two.
 
 ### 2. Spec
 

@@ -2,6 +2,7 @@
   import { untrack } from "svelte";
   import Button from "../kitbash/svelte/Button.svelte";
   import Callout from "../kitbash/svelte/Callout.svelte";
+  import Segmented from "../kitbash/svelte/Segmented.svelte";
   import Tab from "../kitbash/svelte/Tab.svelte";
   import TabList from "../kitbash/svelte/TabList.svelte";
   import TabPanel from "../kitbash/svelte/TabPanel.svelte";
@@ -32,17 +33,73 @@
 
   let tab = $state<string>(untrack(() => start));
 
-  const files = [
-    { name: "plan.md", hint: "Instructions for the spec chat." },
-    { name: "spec.md", hint: "The idea, technology, technique and output. Written in the spec chat." },
-    { name: "goals.json", hint: "The goals and their check commands. Written in the spec chat." },
-    { name: "build.md", hint: "Instructions for each build attempt." },
-    { name: "deploy.md", hint: "Instructions for the deploy, which runs only after you approve it." },
+  interface StepFile {
+    name: string;
+    hint: string;
+  }
+  interface Step {
+    id: StepTab;
+    label: string;
+    /** What the step itself is called next to its files. */
+    main?: string;
+    files: StepFile[];
+  }
+  const steps: Step[] = [
+    {
+      id: "spec",
+      label: "Spec",
+      main: "Chat and review",
+      files: [
+        { name: "plan.md", hint: "Instructions for the spec chat." },
+        { name: "spec.md", hint: "The idea, technology, technique and output. Written in the spec chat." },
+        { name: "goals.json", hint: "The goals and their check commands. Written in the spec chat." },
+      ],
+    },
+    {
+      id: "build",
+      label: "Build",
+      main: "Builds",
+      files: [{ name: "build.md", hint: "Instructions for each build attempt." }],
+    },
+    {
+      id: "deploy",
+      label: "Deploy",
+      main: "Deploys",
+      files: [{ name: "deploy.md", hint: "Instructions for the deploy, which runs only after you approve it." }],
+    },
+    { id: "git", label: "Git", files: [] },
+    { id: "chat", label: "Chat", files: [] },
   ];
+
+  /** The file that is open in a step. Not set for the step itself. */
+  let openFiles = $state<Partial<Record<StepTab, string>>>({});
+
+  const unsaved = (name: string) => isDirty(drafts[draftKey(project.id, name)]);
+
+  function open(step: StepTab, file?: string) {
+    openFiles[step] = file;
+    tab = step;
+  }
 </script>
 
-{#snippet step(id: StepTab, label: string)}
-  <Tab {id}>{label}<WaitingBadge count={waitingCount([status], id)} /></Tab>
+{#snippet content(step: StepTab)}
+  {#if step === "spec"}
+    <SpecView projectId={project.id} onOpenBuild={() => open("build")} onChanged={onRefresh} />
+  {:else if step === "chat"}
+    <QuestionView projectId={project.id} />
+  {:else}
+    <div class="min-h-0 flex-1 overflow-y-auto">
+      {#if step === "build"}
+        <BuildView projectId={project.id} onOpenSpec={() => open("spec")} onOpenGit={() => open("git")} />
+      {:else if step === "deploy"}
+        <DeployView {project} onOpenBuild={() => open("build")} onEdit={() => open("deploy", "deploy.md")} />
+      {:else}
+        {#key settingsSaves}
+          <GitView projectId={project.id} onOpenBuild={() => open("build")} {onSettings} />
+        {/key}
+      {/if}
+    </div>
+  {/if}
 {/snippet}
 
 <div class="flex min-h-0 min-w-0 flex-col gap-3 p-5">
@@ -65,40 +122,39 @@
   {:else}
     <Tabs bind:selected={tab} class="min-h-0 flex-1">
       <TabList label="Steps">
-        {#each files as { name } (name)}
-          <Tab id={name}>
-            {name}{#if isDirty(drafts[draftKey(project.id, name)])}<span aria-hidden="true"> •</span><span
-                class="sr-only">, unsaved</span
-              >{/if}
+        {#each steps as { id, label, files } (id)}
+          <Tab {id}>
+            {label}{#if files.some(({ name }) => unsaved(name))}<span aria-hidden="true" class="ml-1">•</span><span class="sr-only"
+                >, unsaved</span
+              >{/if}<WaitingBadge count={waitingCount([status], id)} />
           </Tab>
-          {#if name === "plan.md"}{@render step("spec", "Spec")}{/if}
-          {#if name === "build.md"}{@render step("build", "Build")}{/if}
-          {#if name === "deploy.md"}{@render step("deploy", "Deploy")}{@render step("git", "Git")}{/if}
         {/each}
-        <Tab id="chat">Chat</Tab>
       </TabList>
-      {#each files as { name, hint } (name)}
-        <TabPanel id={name} class="flex min-h-0 flex-1 flex-col">
-          <FileEditor projectId={project.id} {name} {hint} onSaved={onRefresh} />
+      {#each steps as { id, label, main, files } (id)}
+        {const file = $derived(files.find(({ name }) => name === openFiles[id]))}
+        <TabPanel {id} class="flex min-h-0 flex-1 flex-col gap-3">
+          {#if main}
+            <Segmented
+              label="{label} views"
+              name="{id}-view"
+              size="sm"
+              class="shrink-0 self-start"
+              options={[
+                { value: "", label: main },
+                ...files.map(({ name }) => ({ value: name, label: unsaved(name) ? `${name} •` : name })),
+              ]}
+              bind:value={() => file?.name ?? "", (name) => (openFiles[id] = name)}
+            />
+          {/if}
+          {#if file}
+            {#key file.name}
+              <FileEditor projectId={project.id} name={file.name} hint={file.hint} onSaved={onRefresh} />
+            {/key}
+          {:else}
+            {@render content(id)}
+          {/if}
         </TabPanel>
       {/each}
-      <TabPanel id="spec" class="flex min-h-0 flex-1 flex-col">
-        <SpecView projectId={project.id} onOpenBuild={() => (tab = "build")} onChanged={onRefresh} />
-      </TabPanel>
-      <TabPanel id="build" class="min-h-0 flex-1 overflow-y-auto">
-        <BuildView projectId={project.id} onOpenSpec={() => (tab = "spec")} onOpenGit={() => (tab = "git")} />
-      </TabPanel>
-      <TabPanel id="deploy" class="min-h-0 flex-1 overflow-y-auto">
-        <DeployView {project} onOpenBuild={() => (tab = "build")} onEdit={() => (tab = "deploy.md")} />
-      </TabPanel>
-      <TabPanel id="git" class="min-h-0 flex-1 overflow-y-auto">
-        {#key settingsSaves}
-          <GitView projectId={project.id} onOpenBuild={() => (tab = "build")} {onSettings} />
-        {/key}
-      </TabPanel>
-      <TabPanel id="chat" class="flex min-h-0 flex-1 flex-col">
-        <QuestionView projectId={project.id} />
-      </TabPanel>
     </Tabs>
   {/if}
 </div>

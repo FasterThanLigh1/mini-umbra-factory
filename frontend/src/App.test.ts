@@ -169,7 +169,16 @@ async function click(text: string, within = "") {
 /** Opens a file of a project, which itself opens at its current step. */
 async function openFile(id: string, name = "plan.md") {
   await click(id, "nav");
-  await click(name, '[role="tablist"]');
+  await showFile(name);
+}
+
+const STEP_OF: Record<string, string> = { "build.md": "Build", "deploy.md": "Deploy" };
+
+/** Opens a file of the project that is shown, inside the step that uses it. */
+async function showFile(name: string) {
+  await click(STEP_OF[name] ?? "Spec", '[role="tablist"]');
+  find('[role="tabpanel"] fieldset label', name).querySelector("input")!.click();
+  await settle();
 }
 
 function editor(): HTMLTextAreaElement {
@@ -286,7 +295,7 @@ test("marks a missing project and offers no editor for it", async () => {
 test("saves an edit", async () => {
   await start();
   await click("game", "nav");
-  await click("build.md", '[role="tablist"]');
+  await showFile("build.md");
   await type(editor(), "a better build");
   await click("Save");
   expect(disk["build.md"]).toBe("a better build");
@@ -297,10 +306,23 @@ test("keeps unsaved text when switching file and project", async () => {
   await start();
   await openFile("game");
   await type(editor(), "half a thought");
-  await click("build.md", '[role="tablist"]');
+  await showFile("build.md");
   await openFile("site");
   expect(editor().value).toBe("the plan");
   await openFile("game");
+  expect(editor().value).toBe("half a thought");
+});
+
+test("shows only the steps as tabs, and marks the step and the file with unsaved text", async () => {
+  await start();
+  await openFile("game");
+  const tabs = () => [...document.querySelectorAll('[role="tab"]')].map((e) => e.textContent!.trim());
+  expect(tabs()).toEqual(["Spec", "Build", "Deploy", "Git", "Chat"]);
+  await type(editor(), "half a thought");
+  expect(tabs()).toEqual(["Spec•, unsaved", "Build", "Deploy", "Git", "Chat"]);
+  find('[role="tabpanel"] fieldset label', "plan.md •");
+  await click("Git", '[role="tablist"]');
+  await click("Spec", '[role="tablist"]');
   expect(editor().value).toBe("half a thought");
 });
 
