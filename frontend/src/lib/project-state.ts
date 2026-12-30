@@ -1,10 +1,10 @@
 import { End, State } from "../../bindings/umbra-factory/internal/overview/models";
-import type { FactoryFloorProps, FloorItem, FloorStation } from "../kitbash/core/iso/factory-floor";
+import type { FloorItem, FloorStation } from "../kitbash/core/iso/factory-floor";
 import type { Status } from "../kitbash/core/status";
 import type { ProjectStatus } from "./api";
 import { attemptLabel } from "./build";
 
-export type Station = "Spec" | "Build" | "Test" | "Approval" | "Deploy";
+export type Station = "Spec" | "Build" | "Approval" | "Deploy";
 
 /** A tab that belongs to a state of the project, where the user can act on it. */
 export type StepTab = "spec" | "build" | "deploy" | "chat";
@@ -26,7 +26,7 @@ const PLACES: Record<Exclude<State, State.$zero>, Place> = {
   [State.Ready]: { station: "Build", status: "queued", label: "Approved, not built yet", tab: "build" },
   [State.Working]: { station: "Build", status: "running", label: "Agent working", tab: "build" },
   [State.Checking]: { station: "Build", status: "running", label: "Checking goals", tab: "build" },
-  [State.BuildFailed]: { station: "Test", status: "failed", label: "Build failed", tab: "build" },
+  [State.BuildFailed]: { station: "Build", status: "failed", label: "Build failed", tab: "build" },
   [State.Passed]: { station: "Approval", status: "blocked", label: "Waiting for your approval", tab: "deploy" },
   [State.Deploying]: { station: "Deploy", status: "running", label: "Deploying", tab: "deploy" },
   [State.DeployFailed]: { station: "Deploy", status: "failed", label: "Deploy failed", tab: "deploy" },
@@ -64,7 +64,6 @@ export function placeText(status: ProjectStatus): string {
 const STATIONS: { name: Station; variant: FloorStation["variant"] }[] = [
   { name: "Spec", variant: "machine" },
   { name: "Build", variant: "press" },
-  { name: "Test", variant: "scanner" },
   { name: "Approval", variant: "gate" },
   { name: "Deploy", variant: "dock" },
 ];
@@ -80,7 +79,6 @@ const stationId = (name: Station) => `/${name}`;
 export interface Floor {
   stations: FloorStation[];
   items: FloorItem[];
-  rework: NonNullable<FactoryFloorProps["rework"]>;
   /** The projects by item id. */
   projects: Map<string, ProjectStatus>;
 }
@@ -108,11 +106,6 @@ export function floorOf(statuses: ProjectStatus[]): Floor {
       };
     }),
     items: placed.map(({ id, station, lamp }) => ({ id, at: stationId(station), status: lamp })),
-    rework: {
-      from: stationId("Test"),
-      to: stationId("Build"),
-      active: statuses.some(({ state, attempt }) => state === State.Working && attempt > 1),
-    },
     projects: new Map(placed.map(({ id, status }) => [id, status])),
   };
 }

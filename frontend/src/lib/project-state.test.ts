@@ -22,9 +22,9 @@ test.each([
   [status(State.Ready), "Build", "queued", "build"],
   [status(State.Working, { attempt: 1 }), "Build", "running", "build"],
   [status(State.Checking, { attempt: 1 }), "Build", "running", "build"],
-  [status(State.BuildFailed, { end: End.Failed }), "Test", "failed", "build"],
-  [status(State.BuildFailed, { end: End.Stopped }), "Test", "failed", "build"],
-  [status(State.BuildFailed, { end: End.Interrupted }), "Test", "failed", "build"],
+  [status(State.BuildFailed, { end: End.Failed }), "Build", "failed", "build"],
+  [status(State.BuildFailed, { end: End.Stopped }), "Build", "failed", "build"],
+  [status(State.BuildFailed, { end: End.Interrupted }), "Build", "failed", "build"],
   [status(State.Passed), "Approval", "blocked", "deploy"],
   [status(State.Deploying), "Deploy", "running", "deploy"],
   [status(State.DeployFailed, { end: End.Failed }), "Deploy", "failed", "deploy"],
@@ -36,7 +36,7 @@ test.each([
 });
 
 test("says how something ended", () => {
-  expect(placeText(status(State.BuildFailed, { end: End.Interrupted }))).toBe("Test · Build interrupted");
+  expect(placeText(status(State.BuildFailed, { end: End.Interrupted }))).toBe("Build · Build interrupted");
   expect(placeText(status(State.DeployFailed, { end: End.Stopped }))).toBe("Deploy · Deploy stopped");
   expect(placeText(status(State.Checking))).toBe("Build · Before the first attempt: checking goals");
 });
@@ -46,7 +46,7 @@ test("shows an answer where the project is, and keeps what waits at its own tab"
   expect(placeOf(answering)).toMatchObject({ station: "Approval", status: "running", tab: "chat" });
   expect(waitingCount([answering], "deploy")).toBe(1);
   expect(waitingCount([answering], "chat")).toBe(0);
-  expect(floorOf([answering]).stations[3]).toMatchObject({ label: "Approval", status: "running", agents: 1 });
+  expect(floorOf([answering]).stations[2]).toMatchObject({ label: "Approval", status: "running", agents: 1 });
 });
 
 test("keeps projects that are not available off the floor", () => {
@@ -59,14 +59,6 @@ test("shows nothing as running without an operation", () => {
   const idle = [State.Drafting, State.Reviewing, State.Ready, State.BuildFailed, State.Passed, State.DeployFailed, State.Deployed];
   const floor = floorOf(idle.map((state) => status(state, { attempt: 2 }, state)));
   expect([...floor.stations, ...floor.items].filter((part) => part.status === "running")).toEqual([]);
-  expect(floor.rework.active).toBe(false);
-});
-
-test("shows the rework path only while another attempt is working", () => {
-  const active = (state: State, attempt: number) => floorOf([status(state, { attempt })]).rework.active;
-  expect(active(State.Working, 1)).toBe(false);
-  expect(active(State.Working, 2)).toBe(true);
-  expect(active(State.Checking, 2)).toBe(false);
 });
 
 test("a station shows the strongest status of its projects", () => {
@@ -82,7 +74,7 @@ test("tells projects with the same name apart, and from the stations", () => {
   const { items, stations, projects } = floorOf([
     status(State.Drafting, {}, "Build", "/a/Build"),
     status(State.Drafting, {}, "Build", "/b/Build"),
-    status(State.Drafting, {}, "Test"),
+    status(State.Drafting, {}, "Deploy"),
   ]);
   const ids = [...items, ...stations].map(({ id }) => id);
   expect(new Set(ids).size).toBe(ids.length);

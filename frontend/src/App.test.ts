@@ -467,7 +467,7 @@ test("moves a project on the floor when an event says that something changed", a
   expect(names()).toContain("game, running, at Build");
   states = { game: { state: State.BuildFailed } };
   emit("finished", "game");
-  await eventually(() => expect(names()).toContain("game, failed, at Test"));
+  await eventually(() => expect(names()).toContain("game, failed, at Build"));
 });
 
 test("does not read everything again for each line of output", async () => {

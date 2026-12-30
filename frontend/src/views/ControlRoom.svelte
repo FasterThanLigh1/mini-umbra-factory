@@ -34,7 +34,6 @@
       <FactoryFloor
         stations={floor.stations}
         items={floor.items}
-        rework={floor.rework}
         selected={stationId}
         onSelect={select}
         unit={20}
